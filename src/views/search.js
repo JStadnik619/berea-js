@@ -43,7 +43,9 @@ export function SearchView() {
 export function bindSearchEvents() {
     const form = document.getElementById("search-form");
 
-    if (!form) return;
+    if (!form || form.dataset.bound) return;
+
+    form.dataset.bound = "true";
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault;
