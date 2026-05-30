@@ -2,6 +2,7 @@
 import { set, get } from "./services/idb.js"
 import { SearchView, bindSearchEvents } from "./views/search.js"
 // import { ReferenceView } from "./views/reference.js"
+// TODO: Import sql.js third party module
 
 const state = {
     dbs: {},  // loaded SQLite translations
