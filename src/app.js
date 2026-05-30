@@ -32,11 +32,13 @@ async function init() {
 // Router (History API)
 
 function router() {
-    const path = window.location.pathname;
+    const path = window.location.pathname || "/";
 
     const view = routes[path] || renderNotFound;
 
     document.getElementById("app").innerHTML = view();
+    window.navigate = navigate;
+    bindViewEvents();
 
     if (path === "/search" || path === "/") {
         bindSearchEvents();
@@ -60,7 +62,7 @@ function navigate(path, params = {}) {
 
 async function loadSQLiteDB(name) {
     // This is a placeholder for sql.js or similar WASM SQLite
-    const fileBuffer = await set("sqlite", name);
+    const fileBuffer = await get("sqlite", name);
 
     if (!fileBuffer)  return null;
 
@@ -86,7 +88,7 @@ function bindViewEvents() {
 // Action handler
 
 function handleAction(e) {
-    const actions = e.target.dataset.action;
+    const action = e.target.dataset.action;
 
     if (action === "load-db") {
         loadDatabaseOnDemand(e.target.dataset.name);
