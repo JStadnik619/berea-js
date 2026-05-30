@@ -1,0 +1,129 @@
+import { openDB } from "./services/idb.js"
+import { renderSearch } from "./views/search.js"
+import { renderReference } from "./views/reference.js"
+
+const state = {
+    dbs: {},  // loaded SQLite translations
+    activeDb: null,  // current translation
+    route: null,
+    params: {}
+}
+
+const routes = {
+    "/": renderSearch,
+    "/search": renderSearch,
+    "/reference": renderReference
+}
+
+// Bootstrap
+
+window.addEventListener("DOMContentLoaded", init);
+
+async function init() {
+    await registerServiceWorker();  // safe no-op if offline
+    await hydrateDatabases();  // load metadata, not full DBs
+    setupNavigation();
+    window.addEventListener("popstate", router);
+
+    router();  // initial render
+}
+
+// Router (History API)
+
+function router() {
+    const url = new URL(window.location.href);
+
+    state.route = url.pathname;
+    state.params.Object.fromEntries(url.searchParams.entries());
+
+    const view = routes[state.route] || renderNotFound;
+
+    const html = view(state, navigate);
+
+    document.getElementById("app").innerHTML = html;
+
+    bindViewEvents();
+}
+
+// Navigation
+
+function navigate(path, params = {}) {
+    const url = new URL(window.location.origin + path)
+
+    Object.entries(params).forEach(([k, v]) =>
+        url.searchParams.set(k, v)
+    );
+
+    history.pushState({}, "", url);
+    router();
+}
+
+// IndexDB & DB Loading
+
+async function loadSQLiteDB(name) {
+    // This is a placeholder for sql.js or similar WASM SQLite
+    const fileBuffer = await openDB(`sqlite-${name}`);
+
+    if (!fileBuffer)  return null;
+
+    const SQL = await window.initSqlJs();
+    return new SQL.Database(new Uint8Array(fileBuffer));
+}
+
+// Event binding (after render)
+
+function bindViewEvents() {
+    document.querySelectorAll("[data-link]").forEach(el => {
+        el.addEventListener("click", (e) => {
+            e.preventDefault();
+            navigate(el.getAttribute("href"))
+        });
+    });
+
+    document.querySelectorAll("[data-action]").forEach(el => {
+        el.addEventListener("click", handleAction);
+    });
+}
+
+// Action handler
+
+function handleAction(e) {
+    const actions = e.target.dataset.action;
+
+    if (action === "load-db") {
+        loadDatabaseOnDemand(e.target.dataset.name);
+    }
+
+    if (action === "search") {
+        navigate("/search", {
+            q: document.querySelector("#query").value
+        });
+    }
+}
+
+// On-demand DB loading
+
+async function loadDatabaseOnDemand(name) {
+    if (state.dbs[name]) return;
+
+    const db = await loadSQLiteDB(name);
+    state.dbs[name] = db;
+    state.activeDb = name;
+}
+
+// Service worker
+
+async function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+
+    try {
+        await navigator.serviceWorker.register("/sw.js")
+    } catch (e) {
+        console.warn("SW failed:", e);
+    }
+}
+
+// Fallback view
+function renderNotFound() {
+    return `<h1>404 - Not Found</h1>`;
+}
