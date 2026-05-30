@@ -1,6 +1,6 @@
 // TODO: Uncomment lines of code as their modules are implemented
-// import { openDB } from "./services/idb.js"
-import { SearchView } from "./views/search.js"
+import { set, get } from "./services/idb.js"
+import { SearchView, bindSearchEvents } from "./views/search.js"
 // import { ReferenceView } from "./views/reference.js"
 
 const state = {
@@ -39,7 +39,7 @@ function router() {
     document.getElementById("app").innerHTML = view();
 
     if (path === "/search" || path === "/") {
-        bindViewEvents();
+        bindSearchEvents();
     }
 }
 
@@ -60,7 +60,7 @@ function navigate(path, params = {}) {
 
 async function loadSQLiteDB(name) {
     // This is a placeholder for sql.js or similar WASM SQLite
-    const fileBuffer = await openDB(`sqlite-${name}`);
+    const fileBuffer = await set("sqlite", name);
 
     if (!fileBuffer)  return null;
 
