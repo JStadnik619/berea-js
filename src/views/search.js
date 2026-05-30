@@ -1,3 +1,4 @@
+// TODO: Make the translation dropdown a global component with download/delete buttons
 export function SearchView() {
     return `
         <form id="search-form" method="GET">
