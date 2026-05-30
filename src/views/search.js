@@ -45,7 +45,7 @@ export function bindSearchEvents() {
 
     if (!form) return;
 
-    form.addEventListern("submit", async (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault;
 
         const formData = new FormData(form);
@@ -55,6 +55,7 @@ export function bindSearchEvents() {
 
         console.log(url)
 
+        // TODO: Will this work for SPA?
         const response = await fetch(url);
         const html = await response.text();
 
