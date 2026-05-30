@@ -1,0 +1,1 @@
+// TODO: Service Worker, this enables offline mode
