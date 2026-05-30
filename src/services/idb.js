@@ -39,7 +39,7 @@ export async function get(storeName, key) {
     const db = await openDatabase();
 
     return new Promise((resolve, reject) => {
-        const store = tc(db, storeName);
+        const store = tx(db, storeName);
         const request = store.get(key);
 
         request.onsuccess = () => resolve(request.result);
@@ -54,7 +54,7 @@ export async function set(storeName, key, value) {
         const store = tx(db, storeName, "readwrite");
         const request = store.put(value, key);
 
-        request.onsuccesss = () => resolve(true);
+        request.onsuccess = () => resolve(true);
         request.onerror = () => reject(request.error);
     });
 }
@@ -87,7 +87,7 @@ export async function clearStore(storeName) {
     const db = await openDatabase();
 
     return new Promise((resolve, reject) => {
-        const store = tc(db, storeName, "readwrite");
+        const store = tx(db, storeName, "readwrite");
         const request = store.clear();
 
         request.onsuccess = () => resolve(true);
