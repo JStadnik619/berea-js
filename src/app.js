@@ -1,6 +1,7 @@
-import { openDB } from "./services/idb.js"
-import { renderSearch } from "./views/search.js"
-import { renderReference } from "./views/reference.js"
+// TODO: Uncomment lines of code as their modules are implemented
+// import { openDB } from "./services/idb.js"
+import { SearchView } from "./views/search.js"
+// import { ReferenceView } from "./views/reference.js"
 
 const state = {
     dbs: {},  // loaded SQLite translations
@@ -10,9 +11,9 @@ const state = {
 }
 
 const routes = {
-    "/": renderSearch,
-    "/search": renderSearch,
-    "/reference": renderReference
+    "/": SearchView,
+    "/search": SearchView,
+    // "/reference": ReferenceView
 }
 
 // Bootstrap
@@ -20,9 +21,9 @@ const routes = {
 window.addEventListener("DOMContentLoaded", init);
 
 async function init() {
-    await registerServiceWorker();  // safe no-op if offline
-    await hydrateDatabases();  // load metadata, not full DBs
-    setupNavigation();
+    // await registerServiceWorker();  // safe no-op if offline
+    // await hydrateDatabases();  // load metadata, not full DBs
+    // setupNavigation();
     window.addEventListener("popstate", router);
 
     router();  // initial render
@@ -31,18 +32,15 @@ async function init() {
 // Router (History API)
 
 function router() {
-    const url = new URL(window.location.href);
+    const path = window.location.pathname;
 
-    state.route = url.pathname;
-    state.params.Object.fromEntries(url.searchParams.entries());
+    const view = routes[path] || renderNotFound;
 
-    const view = routes[state.route] || renderNotFound;
+    document.getElementById("app").innerHTML = view();
 
-    const html = view(state, navigate);
-
-    document.getElementById("app").innerHTML = html;
-
-    bindViewEvents();
+    if (path === "/search" || path === "/") {
+        bindViewEvents();
+    }
 }
 
 // Navigation
@@ -113,15 +111,15 @@ async function loadDatabaseOnDemand(name) {
 
 // Service worker
 
-async function registerServiceWorker() {
-    if (!("serviceWorker" in navigator)) return;
+// async function registerServiceWorker() {
+//     if (!("serviceWorker" in navigator)) return;
 
-    try {
-        await navigator.serviceWorker.register("/sw.js")
-    } catch (e) {
-        console.warn("SW failed:", e);
-    }
-}
+//     try {
+//         await navigator.serviceWorker.register("/sw.js")
+//     } catch (e) {
+//         console.warn("SW failed:", e);
+//     }
+// }
 
 // Fallback view
 function renderNotFound() {

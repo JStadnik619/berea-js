@@ -40,23 +40,24 @@ export function SearchView() {
     `;
 }
 
-const form = document.getElementById("search-form");
+export function bindSearchEvents() {
+    const form = document.getElementById("search-form");
 
-// Fetch results from /search and insert them into #search-results
-form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const formData = new FormData(form);
-    const params = new URLSearchParams(formData);
-    const url = `/ search ? ${ params } `;
-    console.log(url);
-    fetch(url)
-    .then(response => response.text())
-    .then(html => {
+    if (!form) return;
+
+    form.addEventListern("submit", async (event) => {
+        event.preventDefault;
+
+        const formData = new FormData(form);
+        const params = new URLSearchParams(formData);
+
+        const url = `/search?${params.toString()}`;
+
+        console.log(url)
+
+        const response = await fetch(url);
+        const html = await response.text();
+
         document.getElementById("search-results").innerHTML = html;
     });
-});
-
-
-/* function isSmallDevice() {
-    return window.screen.width <= 768;
-} */
+}
