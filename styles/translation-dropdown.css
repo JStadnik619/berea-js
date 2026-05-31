@@ -1,0 +1,39 @@
+.translation-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0%;
+
+    min-width: 220px;
+
+    border: 1px solid #ccc;
+    background: white;
+
+    z-index: 100;
+}
+
+.hidden {
+    display: none;
+}
+
+.translation-item {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 8px;
+}
+
+.translation-name {
+    color: #999;
+}
+
+.delete-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

@@ -1,12 +1,14 @@
 // TODO: Uncomment lines of code as their modules are implemented
 import { set, get } from "./services/idb.js"
+import { loadTranslationMetadata } from "./services/translations.js";
 import { SearchView, bindSearchEvents } from "./views/search.js"
 // import { ReferenceView } from "./views/reference.js"
 // TODO: Import sql.js third party module
 
 const state = {
     dbs: {},  // loaded SQLite translations
-    activeDb: null,  // current translation
+    activeDb: "BSB",  // current translation
+    translations: [],
     route: null,
     params: {}
 }
@@ -22,6 +24,9 @@ const routes = {
 window.addEventListener("DOMContentLoaded", init);
 
 async function init() {
+    state.translations = 
+        await loadTranslationMetadata()
+
     // await registerServiceWorker();  // safe no-op if offline
     // await hydrateDatabases();  // load metadata, not full DBs
     // setupNavigation();
@@ -62,7 +67,7 @@ function navigate(path, params = {}) {
 // IndexDB & DB Loading
 
 async function loadSQLiteDB(name) {
-    // This is a placeholder for sql.js or similar WASM SQLite
+    // This is a placeholder for sql.js
     const fileBuffer = await get("sqlite", name);
 
     if (!fileBuffer)  return null;

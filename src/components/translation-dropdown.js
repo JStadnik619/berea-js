@@ -1,0 +1,99 @@
+export function TranslationDropdown(
+    translations,
+    activeTranslation
+) {
+    return `
+        <div class="translation-dropdown">
+
+            <button
+                id="translation-toggle"
+                class="dropdown-toggle">
+                ${activeTranslation} ▼
+            </button>
+
+            <div
+                id="translation-menu"
+                class="dropdown-menu hidden">
+
+                ${translations.map(t => `
+                    <div
+                        class="translation-item
+                        ${!t.downoaded ? "not-downloaded" : ""}"
+                        data-translation="${t.id}">
+
+                        <span
+                            class="translation-name">
+                            ${t.downloaded ? "✓ " : ""}
+                            ${t.id}
+                        </span>
+
+                        <button
+                            class="download-btn"
+                            data-action="download"
+                            data-translation="${t.id}">
+                            ↓
+                        </button>
+
+                        <button
+                            class="delete-btn"
+                            data-action="delete"
+                            data-translation="${t.id}"
+                            ${!t.downloaded ? "disabled" : ""}>
+                            🗑
+                        </button>
+                    
+                    </div>
+                `).join("")}
+
+            </div>
+        </div>
+    `;
+}
+
+export function bindTranslationDropdown() {
+
+    const toggle = 
+        document.getElementById("translation-toggle");
+
+    const menu =
+        document.getElementById("translation-menu");
+    
+    toggle.addEventListener("click", () => {
+        menu.classList.toggle("hidden");
+    });
+
+    menu.addEventListener("click", async (event) => {
+        const action =
+            event.target.dataset.action;
+        
+        const translation =
+            event.target.dataset.translation;
+        
+        if (!action) return;
+        
+        event.stopPropagation();
+
+        if (action === "download") {
+            await downloadTranslation(translation);
+        }
+
+        if (action === "delete") {
+            await deleteTranslation(translation);
+        }
+    });
+
+    document
+        .querySelectorAll(".translation-item")
+        .forEach(item => {
+
+            item.addEventListener("click", () => {
+
+                const translation =
+                    item.dataset.translation;
+                
+                    setActionTranslation(
+                        translation
+                    );
+            });
+        });
+}
