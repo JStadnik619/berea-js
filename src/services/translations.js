@@ -1,6 +1,6 @@
-import { getAllKeys } from "./idb";
+import { get, set, del, getAllKeys } from "./idb.js";
 
-async function downloadTranslation(name) {
+export async function downloadTranslation(name) {
     const response = await fetch(
         // TODO: Raw content instead?
         `https://github.com/jstadnik619/BibleDatabases/raw/refs/heads/main/databases/${name}.db`
@@ -22,11 +22,9 @@ async function downloadTranslation(name) {
             name: true
         }
     )
-
-    router();
 }
 
-async function deleteTranslation(name) {
+export async function deleteTranslation(name) {
     await del(
         "sqlite",
         name
@@ -40,8 +38,6 @@ async function deleteTranslation(name) {
             name: false
         }
     )
-
-    router();
 }
 
 async function listTranslations() {
