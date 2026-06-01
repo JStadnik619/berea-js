@@ -57,6 +57,8 @@ async function init() {
     // await registerServiceWorker();  // safe no-op if offline
     // await hydrateDatabases();  // load metadata, not full DBs
     // setupNavigation();
+
+    // Notify app of browser navigation
     window.addEventListener("popstate", router);
 
     window.navigate = navigate;
@@ -64,8 +66,7 @@ async function init() {
     router();  // initial render
 }
 
-// Router (History API)
-
+// Render based on current URL
 function router() {
     const path = window.location.pathname || "/";
 
@@ -81,8 +82,7 @@ function router() {
     }
 }
 
-// Navigation
-
+// Update URL
 function navigate(path, params = {}) {
     const url = new URL(window.location.origin + path)
 
