@@ -1,5 +1,11 @@
 import { get, set, del, getAllKeys } from "./idb.js";
 
+const SUPPORTED_TRANSLATIONS = [
+    "BSB",
+    "KJV",
+    "LEB"
+];
+
 export async function downloadTranslation(name) {
     const response = await fetch(
         `https://raw.githubusercontent.com/jstadnik619/BibleDatabases/main/databases/${name}.db`
@@ -44,9 +50,14 @@ async function loadTranslation() {}
 export async function loadTranslationMetadata() {
     const stored = await get("meta", "translations");
 
-    return stored ?? {
-        BSB: false,
-        KJV: false,
-        LEB: false
-    };
+    if (!stored) {
+        const defaults = Object.fromEntries(
+            SUPPORTED_TRANSLATIONS.map(t => [t, false])
+        );
+        await set("meta", "translations", defaults);
+
+        return defaults;
+    } else {
+        return stored;
+    }
 }
