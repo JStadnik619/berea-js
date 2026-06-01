@@ -1,3 +1,5 @@
+import { downloadTranslation } from "../services/translations.js";
+
 export function TranslationDropdown(
     translations,
     activeTranslation
@@ -18,8 +20,7 @@ export function TranslationDropdown(
                 ${Object.entries(translations).map(([t, downloaded]) => {
                     return`
                         <div
-                            class="translation-item
-                            ${!downloaded ? "not-downloaded" : ""}"
+                            class="translation-item ${!downloaded ? "not-downloaded" : ""}"
                             data-translation="${t}">
 
                             <span
@@ -52,7 +53,9 @@ export function TranslationDropdown(
     `;
 }
 
-export function bindTranslationDropdown() {
+
+// TODO: This does not display translation menu on click
+export function bindTranslationDropdown(onTranslationSelected) {
 
     const toggle = 
         document.getElementById("translation-toggle");
@@ -89,13 +92,7 @@ export function bindTranslationDropdown() {
         .forEach(item => {
 
             item.addEventListener("click", () => {
-
-                const translation =
-                    item.dataset.translation;
-                
-                    setActionTranslation(
-                        translation
-                    );
+                onTranslationSelected(item.dataset.translation);
             });
         });
 }

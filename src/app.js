@@ -1,4 +1,5 @@
 // TODO: Uncomment lines of code as their modules are implemented
+import { bindTranslationDropdown } from "./components/translation-dropdown.js";
 import { set, get } from "./services/idb.js"
 import { loadTranslationMetadata } from "./services/translations.js";
 import { SearchView, bindSearchEvents } from "./views/search.js"
@@ -7,10 +8,20 @@ import { SearchView, bindSearchEvents } from "./views/search.js"
 
 const state = {
     dbs: {},  // loaded SQLite translations
-    activeDb: "BSB",  // current translation
+    activeTranslation: "BSB",  // current translation
     translations: {},
     route: null,
     params: {}
+}
+
+function setActiveTranslation(name) {
+    state.activeTranslation = name;
+    router();
+}
+
+function onTranslationSelected(name) {
+    setActiveTranslation(name);
+    router();
 }
 
 const routes = {
@@ -42,9 +53,12 @@ function router() {
 
     const view = routes[path] || renderNotFound;
 
-    document.getElementById("app").innerHTML = view(state);
+    document.getElementById("app").innerHTML = view(state.translations, state.activeTranslation);
     window.navigate = navigate;
     bindViewEvents();
+
+    // Update active translation on item click
+    bindTranslationDropdown(onTranslationSelected);
 
     if (path === "/search" || path === "/") {
         bindSearchEvents();

@@ -3,13 +3,10 @@ import {
     TranslationDropdown
 } from "../components/translation-dropdown.js";
 
-export function SearchView(state) {
+export function SearchView(translations, activeTranslation) {
     return `
         <form id="search-form" method="GET">
-            ${TranslationDropdown(
-                state.translations,
-                state.activeDb
-            )}
+            ${TranslationDropdown(translations, activeTranslation)}
             <label>
                 Phrase
                 <input type="text" name="phrase">
