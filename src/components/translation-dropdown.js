@@ -1,8 +1,3 @@
-import { 
-    downloadTranslation,
-    deleteTranslation
-} from "../services/translations.js";
-
 export function TranslationDropdown(
     translations,
     activeTranslation
@@ -60,8 +55,11 @@ export function TranslationDropdown(
 }
 
 
-// TODO: This does not display translation menu on click
-export function bindTranslationDropdown(onTranslationSelected) {
+export function bindTranslationDropdown({
+    onSelect,
+    onDownload,
+    onDelete
+}) {
 
     const toggle = 
         document.getElementById("translation-toggle");
@@ -86,11 +84,11 @@ export function bindTranslationDropdown(onTranslationSelected) {
         event.stopPropagation();
 
         if (action === "download") {
-            await downloadTranslation(translation);
+            onDownload(translation);
         }
 
         if (action === "delete") {
-            await deleteTranslation(translation);
+            onDelete(translation);
         }
     });
 
@@ -99,7 +97,7 @@ export function bindTranslationDropdown(onTranslationSelected) {
         .forEach(item => {
 
             item.addEventListener("click", () => {
-                onTranslationSelected(item.dataset.translation);
+                onSelect(item.dataset.translation);
             });
         });
 }

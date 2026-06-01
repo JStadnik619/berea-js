@@ -1,7 +1,11 @@
 // TODO: Uncomment lines of code as their modules are implemented
 import { bindTranslationDropdown } from "./components/translation-dropdown.js";
 import { set, get } from "./services/idb.js"
-import { loadTranslationMetadata } from "./services/translations.js";
+import { 
+    loadTranslationMetadata,
+    downloadTranslation,
+    deleteTranslation
+} from "./services/translations.js";
 import { SearchView, bindSearchEvents } from "./views/search.js"
 // import { ReferenceView } from "./views/reference.js"
 // TODO: Import sql.js third party module
@@ -19,8 +23,22 @@ function setActiveTranslation(name) {
     router();
 }
 
-function onTranslationSelected(name) {
-    setActiveTranslation(name);
+async function handleDownloadTranslation(name) {
+    await downloadTranslation(name);
+    state.translations = await loadTranslationMetadata();
+    router();
+}
+
+async function handleDeleteTranslation(name) {
+    await deleteTranslation(name);
+    state.translations = await loadTranslationMetadata();
+    router();
+}
+
+const translationActions = {
+    onSelect: setActiveTranslation,
+    onDownload: handleDownloadTranslation,
+    onDelete: handleDeleteTranslation
 }
 
 const routes = {
@@ -34,13 +52,14 @@ const routes = {
 window.addEventListener("DOMContentLoaded", init);
 
 async function init() {
-    state.translations = 
-        await loadTranslationMetadata()
+    state.translations = await loadTranslationMetadata()
 
     // await registerServiceWorker();  // safe no-op if offline
     // await hydrateDatabases();  // load metadata, not full DBs
     // setupNavigation();
     window.addEventListener("popstate", router);
+
+    window.navigate = navigate;
 
     router();  // initial render
 }
@@ -53,13 +72,11 @@ function router() {
     const view = routes[path] || renderNotFound;
 
     document.getElementById("app").innerHTML = view(state.translations, state.activeTranslation);
-    window.navigate = navigate;
+
     bindViewEvents();
+    bindTranslationDropdown(translationActions);
 
-    // Update active translation on item click
-    bindTranslationDropdown(onTranslationSelected);
-
-    if (path === "/search" || path === "/") {
+    if (path === "/" || path === "/search") {
         bindSearchEvents();
     }
 }
@@ -128,7 +145,7 @@ async function loadDatabaseOnDemand(name) {
 
     const db = await loadSQLiteDB(name);
     state.dbs[name] = db;
-    state.activeDb = name;
+    state.activeTranslation = name;
 }
 
 // Service worker
