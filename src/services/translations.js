@@ -20,11 +20,7 @@ export async function downloadTranslation(name) {
     const buffer = await response.arrayBuffer();
     await set("sqlite", name, buffer);
 
-    const metadata = await get("meta", "translations") ?? {
-        BSB: false,
-        KJV: false,
-        LEB: false
-    };
+    const metadata = await get("meta", "translations");
     metadata[name] = true;
     await set("meta", "translations", metadata);
 }
@@ -32,11 +28,7 @@ export async function downloadTranslation(name) {
 export async function deleteTranslation(name) {
     await del("sqlite", name);
 
-    const metadata = await get("meta", "translations") ?? {
-        BSB: false,
-        KJV: false,
-        LEB: false
-    };
+    const metadata = await get("meta", "translations");
     metadata[name] = false;
     await set("meta", "translations", metadata);
 }
