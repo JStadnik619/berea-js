@@ -72,6 +72,7 @@ async function loadSQLiteDB(name) {
 
     if (!fileBuffer)  return null;
 
+    // TODO: Init using lib/sqljs-wasm (v1.14.1)
     const SQL = await window.initSqlJs();
     return new SQL.Database(new Uint8Array(fileBuffer));
 }
