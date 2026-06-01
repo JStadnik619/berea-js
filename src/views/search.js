@@ -3,7 +3,7 @@ import {
     TranslationDropdown
 } from "../components/translation-dropdown.js";
 
-export function SearchView() {
+export function SearchView(state) {
     return `
         <form id="search-form" method="GET">
             ${TranslationDropdown(

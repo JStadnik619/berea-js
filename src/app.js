@@ -8,7 +8,7 @@ import { SearchView, bindSearchEvents } from "./views/search.js"
 const state = {
     dbs: {},  // loaded SQLite translations
     activeDb: "BSB",  // current translation
-    translations: [],
+    translations: {},
     route: null,
     params: {}
 }
@@ -42,7 +42,7 @@ function router() {
 
     const view = routes[path] || renderNotFound;
 
-    document.getElementById("app").innerHTML = view();
+    document.getElementById("app").innerHTML = view(state);
     window.navigate = navigate;
     bindViewEvents();
 

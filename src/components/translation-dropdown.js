@@ -4,7 +4,7 @@ export function TranslationDropdown(
 ) {
     return `
         <div class="translation-dropdown">
-
+            <span>Translation</span>
             <button
                 id="translation-toggle"
                 class="dropdown-toggle">
@@ -15,35 +15,37 @@ export function TranslationDropdown(
                 id="translation-menu"
                 class="dropdown-menu hidden">
 
-                ${translations.map(t => `
-                    <div
-                        class="translation-item
-                        ${!t.downoaded ? "not-downloaded" : ""}"
-                        data-translation="${t.id}">
+                ${Object.entries(translations).map(([t, downloaded]) => {
+                    return`
+                        <div
+                            class="translation-item
+                            ${!downloaded ? "not-downloaded" : ""}"
+                            data-translation="${t}">
 
-                        <span
-                            class="translation-name">
-                            ${t.downloaded ? "✓ " : ""}
-                            ${t.id}
-                        </span>
+                            <span
+                                class="translation-name">
+                                ${downloaded ? "✓ " : ""}
+                                ${t}
+                            </span>
 
-                        <button
-                            class="download-btn"
-                            data-action="download"
-                            data-translation="${t.id}">
-                            ↓
-                        </button>
+                            <button
+                                class="download-btn"
+                                data-action="download"
+                                data-translation="${t}">
+                                ↓
+                            </button>
 
-                        <button
-                            class="delete-btn"
-                            data-action="delete"
-                            data-translation="${t.id}"
-                            ${!t.downloaded ? "disabled" : ""}>
-                            🗑
-                        </button>
-                    
-                    </div>
-                `).join("")}
+                            <button
+                                class="delete-btn"
+                                data-action="delete"
+                                data-translation="${t}"
+                                ${!downloaded ? "disabled" : ""}>
+                                🗑
+                            </button>
+                        
+                        </div>
+                    `;
+                }).join("")}
 
             </div>
         </div>
