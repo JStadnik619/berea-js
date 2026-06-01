@@ -2,42 +2,37 @@ import { get, set, del, getAllKeys } from "./idb.js";
 
 export async function downloadTranslation(name) {
     const response = await fetch(
-        // TODO: Raw content instead?
-        `https://github.com/jstadnik619/BibleDatabases/raw/refs/heads/main/databases/${name}.db`
+        `https://raw.githubusercontent.com/jstadnik619/BibleDatabases/main/databases/${name}.db`
     );
+
+    if (!response.ok) {
+        throw new Error(
+            `Failed to download ${name}: ${response.status}`
+        );
+    }
 
     const buffer = await response.arrayBuffer();
+    await set("sqlite", name, buffer);
 
-    await set(
-        "sqlite",
-        name,
-        buffer
-    );
-
-    await set(
-        "meta",
-        "translations",
-        // TODO: Update translation status object instead of creating new entry
-        {
-            name: true
-        }
-    )
+    const metadata = await get("meta", "translations") ?? {
+        BSB: false,
+        KJV: false,
+        LEB: false
+    };
+    metadata[name] = true;
+    await set("meta", "translations", metadata);
 }
 
 export async function deleteTranslation(name) {
-    await del(
-        "sqlite",
-        name
-    );
+    await del("sqlite", name);
 
-    await set(
-        "meta",
-        "translations",
-        // TODO: Update translation status object instead of creating new entry
-        {
-            name: false
-        }
-    )
+    const metadata = await get("meta", "translations") ?? {
+        BSB: false,
+        KJV: false,
+        LEB: false
+    };
+    metadata[name] = false;
+    await set("meta", "translations", metadata);
 }
 
 async function listTranslations() {

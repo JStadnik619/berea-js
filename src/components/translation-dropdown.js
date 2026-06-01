@@ -1,4 +1,7 @@
-import { downloadTranslation } from "../services/translations.js";
+import { 
+    downloadTranslation,
+    deleteTranslation
+} from "../services/translations.js";
 
 export function TranslationDropdown(
     translations,
