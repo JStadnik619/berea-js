@@ -21,7 +21,6 @@ function setActiveTranslation(name) {
 
 function onTranslationSelected(name) {
     setActiveTranslation(name);
-    router();
 }
 
 const routes = {

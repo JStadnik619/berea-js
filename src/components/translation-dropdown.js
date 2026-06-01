@@ -8,6 +8,7 @@ export function TranslationDropdown(
         <div class="translation-dropdown">
             <span>Translation</span>
             <button
+                type="button"
                 id="translation-toggle"
                 class="dropdown-toggle">
                 ${activeTranslation} ▼
@@ -30,6 +31,7 @@ export function TranslationDropdown(
                             </span>
 
                             <button
+                                type="button"
                                 class="download-btn"
                                 data-action="download"
                                 data-translation="${t}">
@@ -37,6 +39,7 @@ export function TranslationDropdown(
                             </button>
 
                             <button
+                                type="button"
                                 class="delete-btn"
                                 data-action="delete"
                                 data-translation="${t}"
@@ -63,7 +66,8 @@ export function bindTranslationDropdown(onTranslationSelected) {
     const menu =
         document.getElementById("translation-menu");
     
-    toggle.addEventListener("click", () => {
+    toggle.addEventListener("click", (event) => {
+        event.preventDefault();
         menu.classList.toggle("hidden");
     });
 
