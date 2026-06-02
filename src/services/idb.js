@@ -1,8 +1,12 @@
 const DB_NAME = "berea-db";
 const DB_VERSION = 1;
 
-export function openDatabase() {
-    return new Promise((resolve, reject) => {
+let dbPromise = null;
+
+export function openStore() {
+    if (dbPromise) return dbPromise;
+
+    dbPromise = new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
         request.onupgradeneeded = (event) => {
@@ -27,6 +31,8 @@ export function openDatabase() {
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
     });
+
+    return dbPromise;
 }
 
 // Internal helper
@@ -36,7 +42,7 @@ function tx(db, storeName, mode = "readonly") {
 }
 
 export async function get(storeName, key) {
-    const db = await openDatabase();
+    const db = await openStore();
 
     return new Promise((resolve, reject) => {
         const store = tx(db, storeName);
@@ -48,7 +54,7 @@ export async function get(storeName, key) {
 }
 
 export async function set(storeName, key, value) {
-    const db = await openDatabase();
+    const db = await openStore();
 
     return new Promise((resolve, reject) => {
         const store = tx(db, storeName, "readwrite");
@@ -60,7 +66,7 @@ export async function set(storeName, key, value) {
 }
 
 export async function del(storeName, key) {
-    const db = await openDatabase();
+    const db = await openStore();
 
     return new Promise((resolve, reject) => {
         const store = tx(db, storeName, "readwrite");
@@ -72,7 +78,7 @@ export async function del(storeName, key) {
 }
 
 export async function getAllKeys(storeName) {
-    const db = await openDatabase();
+    const db = await openStore();
 
     return new Promise((resolve, reject) => {
         const store = tx(db, storeName);
@@ -84,7 +90,7 @@ export async function getAllKeys(storeName) {
 }
 
 export async function clearStore(storeName) {
-    const db = await openDatabase();
+    const db = await openStore();
 
     return new Promise((resolve, reject) => {
         const store = tx(db, storeName, "readwrite");
