@@ -14,6 +14,7 @@ import { SearchView, bindSearchEvents } from "./views/search.js";
 
 const state = {
     dbs: {},  // loaded SQLite translations
+    // BUG: This is not loaded on upon visit
     activeTranslation: "BSB",  // current translation
     translations: {},
     route: null,
