@@ -59,6 +59,7 @@ export function bindSearchEvents({
 
         try {
             const results = await onSearch(searchParams);
+            // TODO: Populate results template (description, reference link[book chapter:verse], text)
             document.getElementById("search-results").innerHTML 
                 = JSON.stringify(results);
         } catch (e) {

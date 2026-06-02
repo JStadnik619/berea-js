@@ -7,7 +7,7 @@ export async function getSqlJS() {
     const initSqlJs = window.initSqlJs;
 
     SQL = await initSqlJs({
-        locateFile: file => `/lib/sqljs/${file}`
+        locateFile: file => `/lib/sqljs-wasm/${file}`
     });
 
     return SQL

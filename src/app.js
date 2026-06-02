@@ -22,8 +22,7 @@ const state = {
 
 function setActiveTranslation(name) {
     state.activeTranslation = name;
-    // BUG: this fails
-    state.dbs[name] = loadSQLiteDB(name);
+    state.dbs[name] = loadDatabaseOnDemand(name);
     router();
 }
 
@@ -125,7 +124,7 @@ async function loadSQLiteDB(name) {
 
     if (!fileBuffer)  return null;
 
-    const SQL = getSqlJS();
+    const SQL = await getSqlJS();
     return new SQL.Database(new Uint8Array(fileBuffer));
 }
 
