@@ -7,11 +7,7 @@ import { getSQLite } from "./sqlite.js";
 // TODO: get_book_from_abbreviation
 
 export async function searchBible(dbId, phrase) {
-    const sqlite3 = await getSQLite();
-
-    const p = sqlite3.worker1Promiser({
-        locateFile: file => `/lib/sqlite/${file}`
-    });
+    const p = await getSQLite();
 
     const result = await p("exec", {
         dbId,
@@ -23,14 +19,15 @@ export async function searchBible(dbId, phrase) {
                 highlight(fts_verses, 3, '<b>', '</b>') AS text
             FROM fts_verses
             JOIN books ON fts_verses.book_id = books.id
-            WHERE fts_verses MATCH $phrase;
+            WHERE fts_verses MATCH ?;
         `,
-        bind: {
-            $phrase: phrase
-        }
+        bind: [phrase]
     });
 
-    return result.result?.rows ?? [];
+    // TODO: Inspect to determine result output from worker
+    console.log(result);
+
+    return result;
 }
 
 // TODO: search_testament

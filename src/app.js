@@ -1,5 +1,4 @@
-import { set, get, openDatabase } from "./services/idb.js";
-import { getSQLite } from "./services/sqlite.js"; 
+import { set, get, openStore } from "./services/idb.js";
 import { bindTranslationDropdown } from "./components/translation-dropdown.js";
 import { 
     loadTranslationMetadata,
@@ -112,8 +111,8 @@ function navigate(path, params = {}) {
 
 // IndexDB & DB Loading
 
-async function loadSQLiteDB(name, buffer) {
-    const dbId = await openDatabase(name, buffer);
+async function getSQLiteBlob(name, buffer) {
+    const dbId = await openStore(name, buffer);
     state.dbs[name] = dbId;
 }
 
@@ -154,7 +153,7 @@ async function loadDatabaseOnDemand(name) {
     if (state.dbs[name]) return;
 
     const buffer = await get("sqlite", name)
-    const db = await loadSQLiteDB(name, buffer);
+    const db = await getSQLiteBlob(name, buffer);
     state.dbs[name] = db;
     state.activeTranslation = name;
 }
