@@ -1,16 +1,10 @@
-import { getSQLite } from "./sqlite.js";
-
-
 // TODO: Client for Bible translation database (get markup, search, USFM tags to HTML/CSS)
 
 // TODO: For search view:
 // TODO: get_book_from_abbreviation
 
-export async function searchBible(dbId, phrase) {
-    const p = await getSQLite();
-
-    const result = await p("exec", {
-        dbId,
+export async function searchBible(db, phrase) {
+    const rows = db.exec({
         sql: `
             SELECT
                 books.name AS book,
@@ -21,13 +15,11 @@ export async function searchBible(dbId, phrase) {
             JOIN books ON fts_verses.book_id = books.id
             WHERE fts_verses MATCH ?;
         `,
-        bind: [phrase]
+        bind: [phrase],
+        returnValue: "resultRows"
     });
 
-    // TODO: Inspect to determine result output from worker
-    console.log(result);
-
-    return result;
+    return rows;
 }
 
 // TODO: search_testament

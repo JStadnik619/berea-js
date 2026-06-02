@@ -156,22 +156,18 @@ async function loadDatabaseOnDemand(name) {
     if (state.dbs[name]) return state.dbs[name];
 
     const buffer = await get("sqlite", name)
+    if (!buffer) throw new Error(`Missing DB in IndexedDB: ${name}`)
 
-    const p = await getSQLite()
+    const sqlite = await getSQLite();
 
-    const { dbId } = await p("open", {
-        filename: name
-    });
+    const db = new sqlite.oo1.DB();
+
+    // BUG: Does not exist, either dump .db files to .sql or use capi
+    db.deserialize(new Uint8Array(buffer));
+
+    state.dbs[name] = db;
     
-    // BUG: Import not supported by SQLite worker module
-    await p("import", {
-        dbId,
-        file: buffer
-    });
-
-    state.dbs[name] = dbId;
-    
-    return dbId;
+    return db;
 }
 
 // Service worker

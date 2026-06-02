@@ -1,14 +1,13 @@
-let promiser = null;
+import sqlite3InitModule from "../../lib/sqlite-wasm/sqlite3.mjs";
+
+let promise = null;
 
 export async function getSQLite() {
-    if (promiser) return promiser;
+    if (promise) return promise;
 
-    promiser = await sqlite3Worker1Promiser.v2({
-        worker: () => 
-            new Worker(
-                "/lib/sqlite-wasm/sqlite3-worker1.js"
-            )
+    promise = sqlite3InitModule({
+        locateFile: file => `/lib/sqlite-wasm/${file}`
     });
 
-    return promiser;
+    return promise;
 }
