@@ -1,31 +1,36 @@
+import { getSQLite } from "./sqlite.js";
+
+
 // TODO: Client for Bible translation database (get markup, search, USFM tags to HTML/CSS)
 
 // TODO: For search view:
 // TODO: get_book_from_abbreviation
 
-export async function searchBible(db, phrase) {
-   const stmt = db.prepare(`
-    SELECT
-        books.name AS book,
-        chapter,
-        verse,
-        highlight(fts_verses, 3, '<b>', '</b>') AS text
-    FROM fts_verses
-    JOIN books ON fts_verses.book_id = books.id
-    WHERE fts_verses MATCH $phrase;
-    `)
+export async function searchBible(dbId, phrase) {
+    const sqlite3 = await getSQLite();
 
-    stmt.bind({ $phrase: phrase });
+    const p = sqlite3.worker1Promiser({
+        locateFile: file => `/lib/sqlite/${file}`
+    });
 
-    const results = [];
+    const result = await p("exec", {
+        dbId,
+        sql: `
+            SELECT
+                books.name AS book,
+                chapter,
+                verse,
+                highlight(fts_verses, 3, '<b>', '</b>') AS text
+            FROM fts_verses
+            JOIN books ON fts_verses.book_id = books.id
+            WHERE fts_verses MATCH $phrase;
+        `,
+        bind: {
+            $phrase: phrase
+        }
+    });
 
-    while (stmt.step()) {
-        results.push(stmt.getAsObject());
-    }
-
-    stmt.free()
-
-    return results;
+    return result.result?.rows ?? [];
 }
 
 // TODO: search_testament

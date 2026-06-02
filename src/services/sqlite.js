@@ -1,14 +1,13 @@
-let SQL = null;
+let promiser = null;
 
-// Init using lib/sqljs-wasm (v1.14.1)
-export async function getSqlJS() {
-    if (SQL) return SQL;
+export async function getSQLite() {
+    if (promiser) return promiser;
 
-    const initSqlJs = window.initSqlJs;
+    const sqlite3InitModule = (await import("../../lib/sqlite/sqlite3.js")).default;
 
-    SQL = await initSqlJs({
-        locateFile: file => `/lib/sqljs-wasm/${file}`
+    promiser = await sqlite3InitModule({
+        locateFile: file => `/lib/sqlite/${file}`
     });
 
-    return SQL
+    return promiser;
 }

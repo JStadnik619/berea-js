@@ -1,5 +1,5 @@
-import { set, get } from "./services/idb.js";
-import { getSqlJS } from "./services/sqlite.js"; 
+import { set, get, openDatabase } from "./services/idb.js";
+import { getSQLite } from "./services/sqlite.js"; 
 import { bindTranslationDropdown } from "./components/translation-dropdown.js";
 import { 
     loadTranslationMetadata,
@@ -40,18 +40,11 @@ async function handleDeleteTranslation(name) {
     router();
 }
 
-async function handleSearch({
-    phrase
-}) {
-    const db = state.dbs[state.activeTranslation];
-
-    if (!db) {
-        throw new Error(
-            `Translation ${state.activeTranslation} is not loaded`
-        );
-    }
-
-    return searchBible(db, phrase);
+async function onSearch(phrase) {
+    return await searchBible(
+        state.dbs[state.activeTranslation],
+        phrase
+    );
 }
 
 const translationActions = {
@@ -61,7 +54,7 @@ const translationActions = {
 }
 
 const searchActions = {
-    onSearch: handleSearch
+    onSearch
 }
 
 const routes = {
@@ -119,14 +112,9 @@ function navigate(path, params = {}) {
 
 // IndexDB & DB Loading
 
-async function loadSQLiteDB(name) {
-    // This is a placeholder for sql.js
-    const fileBuffer = await get("sqlite", name);
-
-    if (!fileBuffer)  return null;
-
-    const SQL = await getSqlJS();
-    return new SQL.Database(new Uint8Array(fileBuffer));
+async function loadSQLiteDB(name, buffer) {
+    const dbId = await openDatabase(name, buffer);
+    state.dbs[name] = dbId;
 }
 
 // Event binding (after render)
@@ -165,7 +153,8 @@ function handleAction(e) {
 async function loadDatabaseOnDemand(name) {
     if (state.dbs[name]) return;
 
-    const db = await loadSQLiteDB(name);
+    const buffer = await get("sqlite", name)
+    const db = await loadSQLiteDB(name, buffer);
     state.dbs[name] = db;
     state.activeTranslation = name;
 }
