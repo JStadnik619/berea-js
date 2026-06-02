@@ -14,7 +14,6 @@ import { getSQLite } from "./services/sqlite.js";
 
 const state = {
     dbs: {},  // loaded SQLite translations
-    // BUG: This is not loaded on upon visit
     activeTranslation: "BSB",  // current translation
     translations: {},
     route: null,
@@ -40,7 +39,12 @@ async function handleDeleteTranslation(name) {
     router();
 }
 
-async function onSearch(phrase) {
+async function onSearch({
+    phrase,
+    book,
+    chapter,
+    testament,
+}) {
     let dbId = state.dbs[state.activeTranslation];
 
     if (!dbId) {
@@ -158,12 +162,26 @@ async function loadDatabaseOnDemand(name) {
     const buffer = await get("sqlite", name)
     if (!buffer) throw new Error(`Missing DB in IndexedDB: ${name}`)
 
+    const bytes = new Uint8Array(buffer);
+
     const sqlite = await getSQLite();
 
     const db = new sqlite.oo1.DB();
 
-    // BUG: Does not exist, either dump .db files to .sql or use capi
-    db.deserialize(new Uint8Array(buffer));
+    const capi = sqlite.capi;
+
+    const p = sqlite.wasm.allocFromTypedArray(bytes);
+
+    const rc = capi.sqlite3_deserialize(
+        db.pointer,
+        "main",
+        p,
+        bytes.byteLength,
+        bytes.byteLength,
+        0 // Treat this memory as read-only input data. Do not attempt to grow or reallocate it.
+    )
+
+    db.checkRc(rc);
 
     state.dbs[name] = db;
     
