@@ -1,14 +1,16 @@
-// TODO: Uncomment lines of code as their modules are implemented
+import { set, get } from "./services/idb.js";
+import { getSqlJS } from "./services/sqlite.js"; 
 import { bindTranslationDropdown } from "./components/translation-dropdown.js";
-import { set, get } from "./services/idb.js"
 import { 
     loadTranslationMetadata,
     downloadTranslation,
     deleteTranslation
 } from "./services/translations.js";
-import { SearchView, bindSearchEvents } from "./views/search.js"
+import {
+    searchBible
+} from "./services/bible.js";
+import { SearchView, bindSearchEvents } from "./views/search.js";
 // import { ReferenceView } from "./views/reference.js"
-// TODO: Import sql.js third party module
 
 const state = {
     dbs: {},  // loaded SQLite translations
@@ -20,6 +22,8 @@ const state = {
 
 function setActiveTranslation(name) {
     state.activeTranslation = name;
+    // BUG: this fails
+    state.dbs[name] = loadSQLiteDB(name);
     router();
 }
 
@@ -32,13 +36,32 @@ async function handleDownloadTranslation(name) {
 async function handleDeleteTranslation(name) {
     await deleteTranslation(name);
     state.translations = await loadTranslationMetadata();
+    // TODO: delete from state.dbs if present
     router();
+}
+
+async function handleSearch({
+    phrase
+}) {
+    const db = state.dbs[state.activeTranslation];
+
+    if (!db) {
+        throw new Error(
+            `Translation ${state.activeTranslation} is not loaded`
+        );
+    }
+
+    return searchBible(db, phrase);
 }
 
 const translationActions = {
     onSelect: setActiveTranslation,
     onDownload: handleDownloadTranslation,
     onDelete: handleDeleteTranslation
+}
+
+const searchActions = {
+    onSearch: handleSearch
 }
 
 const routes = {
@@ -78,7 +101,7 @@ function router() {
     bindTranslationDropdown(translationActions);
 
     if (path === "/" || path === "/search") {
-        bindSearchEvents();
+        bindSearchEvents(searchActions);
     }
 }
 
@@ -102,8 +125,7 @@ async function loadSQLiteDB(name) {
 
     if (!fileBuffer)  return null;
 
-    // TODO: Init using lib/sqljs-wasm (v1.14.1)
-    const SQL = await window.initSqlJs();
+    const SQL = getSqlJS();
     return new SQL.Database(new Uint8Array(fileBuffer));
 }
 

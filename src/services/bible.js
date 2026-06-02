@@ -2,7 +2,32 @@
 
 // TODO: For search view:
 // TODO: get_book_from_abbreviation
-// TODO: search_bible
+
+export async function searchBible(db, phrase) {
+   const stmt = db.prepare(`
+    SELECT
+        books.name AS book,
+        chapter,
+        verse,
+        highlight(fts_verses, 3, '<b>', '</b>') AS text
+    FROM fts_verses
+    JOIN books ON fts_verses.book_id = books.id
+    WHERE fts_verses MATCH $phrase;
+    `)
+
+    stmt.bind({ $phrase: phrase });
+
+    const results = [];
+
+    while (stmt.step()) {
+        results.push(stmt.getAsObject());
+    }
+
+    stmt.free()
+
+    return results;
+}
+
 // TODO: search_testament
 // TODO: search_book
 // TODO: search_chapter

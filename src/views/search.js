@@ -37,7 +37,9 @@ export function SearchView(translations, activeTranslation) {
     `;
 }
 
-export function bindSearchEvents() {
+export function bindSearchEvents({
+    onSearch
+}) {
     const form = document.getElementById("search-form");
 
     if (!form || form.dataset.bound) return;
@@ -45,19 +47,22 @@ export function bindSearchEvents() {
     form.dataset.bound = "true";
 
     form.addEventListener("submit", async (event) => {
-        event.preventDefault;
+        event.preventDefault();
 
         const formData = new FormData(form);
-        const params = new URLSearchParams(formData);
+        const searchParams = {
+            phrase: formData.get("phrase"),
+            book: formData.get("book"),
+            chapter: formData.get("chapter"),
+            testament: formData.get("testament")
+        }
 
-        const url = `/search?${params.toString()}`;
-
-        console.log(url)
-
-        // TODO: Will this work for SPA?
-        const response = await fetch(url);
-        const html = await response.text();
-
-        document.getElementById("search-results").innerHTML = html;
+        try {
+            const results = await onSearch(searchParams);
+            document.getElementById("search-results").innerHTML 
+                = JSON.stringify(results);
+        } catch (e) {
+            console.warn("Search failed", e);
+        }
     });
 }
