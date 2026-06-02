@@ -9,6 +9,7 @@ import {
     searchBible
 } from "./services/bible.js";
 import { SearchView, bindSearchEvents } from "./views/search.js";
+import { getSQLite } from "./services/sqlite.js";
 // import { ReferenceView } from "./views/reference.js"
 
 const state = {
@@ -40,10 +41,13 @@ async function handleDeleteTranslation(name) {
 }
 
 async function onSearch(phrase) {
-    return await searchBible(
-        state.dbs[state.activeTranslation],
-        phrase
-    );
+    let dbId = state.dbs[state.activeTranslation];
+
+    if (!dbId) {
+        dbId = await loadDatabaseOnDemand(state.activeTranslation);
+    }
+
+    return await searchBible(dbId, phrase);
 }
 
 const translationActions = {
@@ -70,7 +74,6 @@ async function init() {
     state.translations = await loadTranslationMetadata()
 
     // await registerServiceWorker();  // safe no-op if offline
-    // await hydrateDatabases();  // load metadata, not full DBs
     // setupNavigation();
 
     // Notify app of browser navigation
@@ -150,12 +153,25 @@ function handleAction(e) {
 // On-demand DB loading
 
 async function loadDatabaseOnDemand(name) {
-    if (state.dbs[name]) return;
+    if (state.dbs[name]) return state.dbs[name];
 
     const buffer = await get("sqlite", name)
-    const db = await getSQLiteBlob(name, buffer);
-    state.dbs[name] = db;
-    state.activeTranslation = name;
+
+    const p = await getSQLite()
+
+    const { dbId } = await p("open", {
+        filename: name
+    });
+    
+    // BUG: Import not supported by SQLite worker module
+    await p("import", {
+        dbId,
+        file: buffer
+    });
+
+    state.dbs[name] = dbId;
+    
+    return dbId;
 }
 
 // Service worker
