@@ -37,6 +37,25 @@ export function SearchView(translations, activeTranslation) {
     `;
 }
 
+// TODO: Map book input to actual book name in onSearch callback
+// TODO: Get translation from translation-toggle
+function createResultsDescription(result_count, searchParams) {
+    let description = ""
+    const {phrase, book, chapter, testament} = searchParams;
+    
+    if (book && chapter) {
+        description = `${result_count} occurrences of '${phrase}' in ${book} ${chapter}`
+    } else if (book) {
+        description = `${result_count} occurrences of '${phrase}' in ${book}`
+    } else if (testament != 'Both') {
+        description = `${result_count} occurrences of '${phrase}' in the ${testament}`
+    } else {
+        description = `${result_count} occurrences of '${phrase}'`
+    }
+
+    return description;
+}
+
 export function bindSearchEvents({
     onSearch
 }) {
@@ -59,9 +78,16 @@ export function bindSearchEvents({
 
         try {
             const results = await onSearch(searchParams);
-            // TODO: Populate results template (description, reference link[book chapter:verse], text)
-            document.getElementById("search-results").innerHTML 
-                = JSON.stringify(results);
+            const description = `<h4>${
+                createResultsDescription(results.length, searchParams)
+            }</h4>`;
+            // TODO: Link href to verse's reference page
+            const verses = results.map(verse =>
+                `<a href="">${verse.book} ${verse.chapter}:${verse.verse}</a>
+                <div>${verse.text}</div>
+                `
+            ).join('');
+            document.getElementById("search-results").innerHTML = description + verses
         } catch (e) {
             console.warn("Search failed", e);
         }

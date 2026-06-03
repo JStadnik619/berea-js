@@ -16,6 +16,7 @@ export async function searchBible(db, phrase) {
             WHERE fts_verses MATCH ?;
         `,
         bind: [phrase],
+        rowMode: "object",
         returnValue: "resultRows"
     });
 
