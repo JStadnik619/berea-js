@@ -2,7 +2,7 @@ import sqlite3InitModule from "../../lib/sqlite-wasm/sqlite3.mjs";
 
 let promise = null;
 
-export async function getSQLite() {
+export async function getSQLite3() {
     if (promise) return promise;
 
     promise = sqlite3InitModule({

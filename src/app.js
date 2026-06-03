@@ -9,7 +9,7 @@ import {
     searchBible
 } from "./services/bible.js";
 import { SearchView, bindSearchEvents } from "./views/search.js";
-import { getSQLite } from "./services/sqlite.js";
+import { getSQLite3 } from "./services/sqlite.js";
 // import { ReferenceView } from "./views/reference.js"
 
 const state = {
@@ -20,6 +20,7 @@ const state = {
     params: {}
 }
 
+// BUG: Switching between translations raises db.exec is not a function for subsequent search
 function setActiveTranslation(name) {
     state.activeTranslation = name;
     state.dbs[name] = loadDatabaseOnDemand(name);
@@ -117,7 +118,7 @@ function navigate(path, params = {}) {
 }
 
 // IndexDB & DB Loading
-
+// TODO: Use this in loadDatabaseOnDemand?
 async function getSQLiteBlob(name, buffer) {
     const dbId = await openStore(name, buffer);
     state.dbs[name] = dbId;
@@ -138,6 +139,7 @@ function bindViewEvents() {
     });
 }
 
+// TODO: This is redundant
 // Action handler
 
 function handleAction(e) {
@@ -164,13 +166,13 @@ async function loadDatabaseOnDemand(name) {
 
     const bytes = new Uint8Array(buffer);
 
-    const sqlite = await getSQLite();
+    const sqlite3 = await getSQLite3();
 
-    const db = new sqlite.oo1.DB();
+    const db = new sqlite3.oo1.DB();
 
-    const capi = sqlite.capi;
+    const capi = sqlite3.capi;
 
-    const p = sqlite.wasm.allocFromTypedArray(bytes);
+    const p = sqlite3.wasm.allocFromTypedArray(bytes);
 
     const rc = capi.sqlite3_deserialize(
         db.pointer,
