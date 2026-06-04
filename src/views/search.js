@@ -47,7 +47,7 @@ function createResultsDescription(result_count, searchParams) {
         description = `${result_count} occurrences of '${phrase}' in ${book} ${chapter}`
     } else if (book) {
         description = `${result_count} occurrences of '${phrase}' in ${book}`
-    } else if (testament != 'Both') {
+    } else if (testament !== 'Both') {
         description = `${result_count} occurrences of '${phrase}' in the ${testament}`
     } else {
         description = `${result_count} occurrences of '${phrase}'`
@@ -86,7 +86,7 @@ export function bindSearchEvents({
                 `<a href="">${verse.book} ${verse.chapter}:${verse.verse}</a>
                 <div>${verse.text}</div>
                 `
-            ).join('');
+            ).join("");
             document.getElementById("search-results").innerHTML = description + verses
         } catch (e) {
             console.warn("Search failed", e);

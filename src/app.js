@@ -6,7 +6,10 @@ import {
     deleteTranslation
 } from "./services/translations.js";
 import {
-    searchBible
+    searchBible,
+    searchTestament,
+    searchBook,
+    searchChapter
 } from "./services/bible.js";
 import { SearchView, bindSearchEvents } from "./views/search.js";
 import { getSQLite3 } from "./services/sqlite.js";
@@ -46,13 +49,25 @@ async function onSearch({
     chapter,
     testament,
 }) {
-    let dbId = state.dbs[state.activeTranslation];
+    let db = state.dbs[state.activeTranslation];
 
-    if (!dbId) {
-        dbId = await loadDatabaseOnDemand(state.activeTranslation);
+    if (!db) {
+        db = await loadDatabaseOnDemand(state.activeTranslation);
     }
 
-    return await searchBible(dbId, phrase);
+    let verseRecords = []
+
+    if (book && chapter) {
+        verseRecords = await searchChapter(db, phrase, book, chapter);
+    } else if (book) {
+        verseRecords = await searchBook(db, phrase, book);
+    } else if (testament !== 'Both') {
+        verseRecords = await searchTestament(db, phrase, testament);
+    } else {
+        verseRecords = await searchBible(db, phrase);
+    }
+
+    return verseRecords;
 }
 
 const translationActions = {
