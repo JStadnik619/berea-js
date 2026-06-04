@@ -89,7 +89,13 @@ export function bindSearchEvents({
             ).join("");
             document.getElementById("search-results").innerHTML = description + verses
         } catch (e) {
-            console.warn("Search failed", e);
+            let errorMessage = e.message;
+
+            if (e.message.includes("fts5")) {
+                errorMessage = `Invalid input phrase='${searchParams.phrase}'.`;
+            } 
+            
+            document.getElementById("search-results").innerHTML = errorMessage;
         }
     });
 }
