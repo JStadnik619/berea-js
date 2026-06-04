@@ -1,13 +1,13 @@
-// TODO: Client for Bible translation database (get markup, search, USFM tags to HTML/CSS)
+// Read queries for Bible translation database
 
 class BibleInputError extends Error {
-    constructor(message, field) {
+    constructor(message) {
         super(message);
         this.name = "BibleInputError";
     }
 }
 
-// Search View Functions
+// Search Functions
 
 const toTitleCase = (str) => {
     if (!str) return "";
@@ -192,10 +192,36 @@ export async function searchChapter(db, phrase, bookInput, chapter) {
     });
 }
 
-// TODO: For reference view:
-// TODO: export getMarkupByChapter
+// Reference functions
 
-// TODO: These should just live in reference view
-// TODO: Reactive line length
-// TODO: export renderMarkup
-// TODO: export emboldenVerses
+export async function getMarkupByChapter(db, bookInput, chapter) {
+    const book = await getBookFromAbbreviation(db, bookInput);
+
+    return db.exec({
+        sql: `
+        SELECT verse, text, marker FROM markup
+        JOIN books ON markup.book_id = books.id
+        WHERE marker IN (
+            'b',
+            'm',
+            'pmo',
+            'p',
+            'pc',
+            'sc',
+            'add',
+            'tl',
+            'li1',
+            'li2',
+            'q1',
+            'q2',
+            'q3',
+            'qr'
+        )
+        AND books.name = :book
+        AND chapter = :chapter;
+        `,
+        bind: {":book": book, ":chapter": Number(chapter)},
+        rowMode: "object",
+        returnVale: "resultRows"
+    })
+}
