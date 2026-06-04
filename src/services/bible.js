@@ -38,7 +38,7 @@ export async function getBookFromAbbreviation(db, abbreviation) {
         {":book": cleanBookName(abbreviation)}
     );
 
-    if (bookRow) return bookRow;
+    if (bookRow) return bookRow.name;
 
     // Get full book name using abbreviation
     bookRow = db.selectObject(
@@ -51,7 +51,7 @@ export async function getBookFromAbbreviation(db, abbreviation) {
     );
 
     if (bookRow) {
-        return bookRow;
+        return bookRow.name;
     } else {
         throw new BibleInputError(`Invalid input book=${abbreviation}.`);
     }
@@ -110,6 +110,8 @@ export async function searchTestament(db, phrase, testament) {
 
     const newTestamentSQLArray = arrayToSQL(newTestament);
 
+    let sql = "";
+
     if (testament === "New Testament") {
         sql = `
         SELECT
@@ -147,9 +149,8 @@ export async function searchTestament(db, phrase, testament) {
 }
 
 export async function searchBook(db, phrase, bookInput) {
-    const book = getBookFromAbbreviation(db, bookInput);
+    const book = await getBookFromAbbreviation(db, bookInput);
 
-    // BUG: Invalid bind param name phrase
     return db.exec({
         sql: `
         SELECT
@@ -162,14 +163,15 @@ export async function searchBook(db, phrase, bookInput) {
         WHERE fts_verses MATCH :phrase
         AND book = :book;
         `,
-        bind: {phrase: phrase, book: book},
+        bind: {":phrase": phrase, ":book": book},
         rowMode: "object",
         returnValue: "resultRows"
     });
 }
 
+// TODO: Validate chapter is integer
 export async function searchChapter(db, phrase, bookInput, chapter) {
-    const book = getBookFromAbbreviation(db, bookInput);
+    const book = await getBookFromAbbreviation(db, bookInput);
 
     return db.exec({
         sql: `
@@ -184,11 +186,10 @@ export async function searchChapter(db, phrase, bookInput, chapter) {
         AND book = :book
         AND chapter = :chapter;
         `,
-        bind: {phrase: phrase, book: book, chapter: chapter},
+        bind: {":phrase": phrase, ":book": book, ":chapter": Number(chapter)},
         rowMode: "object",
         returnValue: "resultRows"
     });
-
 }
 
 // TODO: For reference view:
