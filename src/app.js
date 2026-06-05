@@ -9,11 +9,15 @@ import {
     searchBible,
     searchTestament,
     searchBook,
-    searchChapter
+    searchChapter,
+    getMarkupByChapter
 } from "./services/bible.js";
 import { SearchView, bindSearchEvents } from "./views/search.js";
 import { getSQLite3 } from "./services/sqlite.js";
-// import { ReferenceView } from "./views/reference.js"
+import { 
+    ReferenceView,
+    bindReferenceEvents
+ } from "./views/reference.js"
 
 const state = {
     dbs: {},  // loaded SQLite translations
@@ -43,6 +47,12 @@ async function handleDeleteTranslation(name) {
     router();
 }
 
+const translationActions = {
+    onSelect: setActiveTranslation,
+    onDownload: handleDownloadTranslation,
+    onDelete: handleDeleteTranslation
+}
+
 async function onSearch({
     phrase,
     book,
@@ -70,20 +80,22 @@ async function onSearch({
     return verseRecords;
 }
 
-const translationActions = {
-    onSelect: setActiveTranslation,
-    onDownload: handleDownloadTranslation,
-    onDelete: handleDeleteTranslation
-}
-
+// TODO: Just pass onSearch directly
 const searchActions = {
     onSearch
 }
 
-const routes = {
-    "/": SearchView,
-    "/search": SearchView,
-    // "/reference": ReferenceView
+async function onReference({
+    book,
+    chapter,
+}) {
+    let db = state.dbs[state.activeTranslation];
+
+    if (!db) {
+        db = await loadDatabaseOnDemand(state.activeTranslation);
+    }
+
+    return getMarkupByChapter(db, book, chapter);
 }
 
 // Bootstrap
@@ -104,19 +116,64 @@ async function init() {
     router();  // initial render
 }
 
+function getRoute() {
+    const path = window.location.pathname
+
+    const searchRoutes = [
+        "/index.html",
+        "/",
+        "/search",
+    ]
+    if (searchRoutes.includes(path)) {
+        return {
+            view: SearchView,
+            params: {}
+        };
+    }
+
+    // /reference/<book>/<chapter>
+    const match = path.match(
+        /^\/reference\/([^/]+)\/(\d+)$/
+    );
+    if (match) {
+        return {
+            view: ReferenceView,
+            params: {
+                book: decodeURIComponent(match[1]),
+                chapter: Number(match[2])
+            }
+        };
+    }
+
+    return {
+        view: renderNotFound,
+        params: {}
+    }
+}
+
 // Render based on current URL
+// TODO: Make async, remove Loading... from reference view
 function router() {
-    const path = window.location.pathname || "/";
+    const route = getRoute();
 
-    const view = routes[path] || renderNotFound;
+    state.params = route.params
 
-    document.getElementById("app").innerHTML = view(state.translations, state.activeTranslation);
+    document.getElementById("app").innerHTML =
+        route.view(
+            state.translations,
+            state.activeTranslation,
+            route.params
+        );
 
     bindViewEvents();
     bindTranslationDropdown(translationActions);
 
-    if (path === "/" || path === "/search") {
+    if (route.view === SearchView) {
         bindSearchEvents(searchActions);
+    } else if (route.view === ReferenceView) {
+        bindReferenceEvents({
+            onReference
+        });
     }
 }
 
@@ -131,6 +188,8 @@ function navigate(path, params = {}) {
     history.pushState({}, "", url);
     router();
 }
+
+
 
 // IndexDB & DB Loading
 // TODO: Use this in loadDatabaseOnDemand?
