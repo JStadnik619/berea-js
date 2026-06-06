@@ -89,19 +89,66 @@ export async function bindReferenceEvents({
     const chapter = Number(match[2]);
 
     try {
-        const verses = await onReference({
+        const records = await onReference({
             book,
             chapter
         });
-        renderChapter(verses);
-        emboldenVerses(verses);
+        renderMarkup(records);
+        emboldenVerses(records);
     } catch (e) {
         document.getElementById("reference-container").innerHTML = e.message;
     }
 }
 
-function renderChapter(verses) {
+function renderMarkup(records) {
     const container = document.getElementById("reference-container");
+    
+    const paragraphMarkers = ["m", "pmo", "sc", "p", "pc"]
+    const passage = [];
+    let verseNumber = 0;
+    let contiguousVerse = false;
 
-    container.innerHTML = verses.map(v => v.text).join("");
+    for (const record of records) {
+        let verseNumberStr = "";
+        
+        if (typeof record.verse !== "number") {
+            continue;
+        }
+        
+        if (record.verse > verseNumber) {
+            verseNumber = record.verse;
+            // TODO: Use a div instead of sup?
+            verseNumberStr = `<sup>${verseNumber}</sup> `;
+        }
+        
+        if (paragraphMarkers.includes(record.marker) && record.text) {
+            if (!contiguousVerse) {
+                passage.push(verseNumberStr + record.text)
+                contiguousVerse = true;
+            } else {
+                passage.push(" " + verseNumberStr + record.text);
+            }
+        // TODO: Do adds ever occur at the start of the verse?
+        } else if (["add", "tl"].includes(record.marker)) {
+            passage.push(" " + record.text);
+        // TODO: Indentation will require div classes for reactive element
+        } else if (record.marker === "li1") {
+            passage.push("  " + verseNumberStr + record.text);
+        } else if (record.marker === "li2") {
+            passage.push("    " + verseNumberStr + record.text);
+        } else if (["q1", "qr"].includes(record.marker) && record.text) {
+            passage.push("<br>" + verseNumberStr + record.text);
+        } else if (record.marker === "q2" && record.text) {
+            passage.push("<br>" + "  " + verseNumberStr + record.text);
+        } else if (record.marker === "q3" && record.text) {
+            passage.push("<br>" + "    " + verseNumberStr + record.text);
+        } else if (record.marker === "b") {
+            passage.push("<br><br>");
+            contiguousVerse = false;
+        } else {
+            continue
+        }
+    }
+
+    container.innerHTML = `<p>${passage.join("").trim()}</p>`;
 }
