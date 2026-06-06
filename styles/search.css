@@ -112,11 +112,6 @@ form#search-form input[type="submit"]:hover {
 
 /* ====== DARK MODE ====== */
 @media (prefers-color-scheme: dark) {
-  body {
-    background-color: #121212;
-    color: #eee;
-  }
-
   form#search-form {
     background: #1e1e1e;
     border-bottom: 1px solid #333;

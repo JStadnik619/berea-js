@@ -11,7 +11,8 @@ export function ReferenceView(
     // TODO: Left and right buttons that go to previous/next chapters
     return `
         ${TranslationDropdown(translations, activeTranslation)}
-        <div id="reference-container">
+        <h1 class="sticky-header"></h1>
+        <div id="passage">
             Loading...
         </div>
     `;
@@ -93,15 +94,21 @@ export async function bindReferenceEvents({
             book,
             chapter
         });
+        const header = document.getElementsByClassName("sticky-header")[0];
+        // TODO: Get book from abbreviation instead of using raw input
+        header.textContent = `${book} ${chapter}`;
         renderMarkup(records);
         emboldenVerses(records);
     } catch (e) {
-        document.getElementById("reference-container").innerHTML = e.message;
+        document.getElementById("passage").innerHTML = e.message;
     }
 }
 
+// TODO: Prevent verse numbers from being the last characters of a line
+// TODO: Handle section headings, subtitles, acrostic letters
+// TODO: Render cross references/footnotes as alphabetic superscript with hover text
 function renderMarkup(records) {
-    const container = document.getElementById("reference-container");
+    const container = document.getElementById("passage");
     
     const paragraphMarkers = ["m", "pmo", "sc", "p", "pc"]
     const passage = [];
@@ -147,7 +154,7 @@ function renderMarkup(records) {
             passage.push("<br><br>");
             contiguousVerse = false;
         } else {
-            continue
+            continue;
         }
     }
 

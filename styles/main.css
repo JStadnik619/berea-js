@@ -16,3 +16,11 @@
   background-color: #eee; /* Essential: opaque background prevents content showing through */
   height: 60px;
 }   
+
+/* ====== DARK MODE ====== */
+@media (prefers-color-scheme: dark) {
+  body, h1.sticky-header {
+    background-color: #121212;
+    color: #eee;
+  }
+}
