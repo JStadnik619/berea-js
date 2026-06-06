@@ -136,6 +136,7 @@ function renderMarkup(records) {
             passage.push("  " + verseNumberStr + record.text);
         } else if (record.marker === "li2") {
             passage.push("    " + verseNumberStr + record.text);
+        // TODO: Specific classes for poetry tags
         } else if (["q1", "qr"].includes(record.marker) && record.text) {
             passage.push("<br>" + verseNumberStr + record.text);
         } else if (record.marker === "q2" && record.text) {
@@ -150,5 +151,12 @@ function renderMarkup(records) {
         }
     }
 
-    container.innerHTML = `<p>${passage.join("").trim()}</p>`;
+    container.innerHTML = 
+        `<p>
+            ${passage
+                .join("")
+                // TODO: Remove consecutive blank lines
+                .replace(/(<br\s*\/?>\s*){2,}/g, '<br><br>')
+                .trim()}
+        </p>`;
 }
