@@ -138,6 +138,7 @@ function getRoute() {
     if (match) {
         return {
             view: ReferenceView,
+            // TODO: Are these actually used?
             params: {
                 book: decodeURIComponent(match[1]),
                 chapter: Number(match[2])

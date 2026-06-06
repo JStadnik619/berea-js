@@ -18,21 +18,18 @@ export function ReferenceView(
     `;
 }
 
-// TODO: Reactive line length
-// TODO: renderMarkup
-
+// TODO: Enable this with path var for verses
 function emboldenVerses(verseRange) {
-    // TODO: Select passage id
-    const pre = document.querySelector('pre');
+    const passage = document.getElementById("passage");
 
-    if (!pre) return;
+    if (!passage) return;
 
     // Preserve original HTML
-    if (!pre.dataset.originalHtml) {
-        pre.dataset.originalHtml = pre.innerHTML;
+    if (!passage.dataset.originalHtml) {
+        passage.dataset.originalHtml = passage.innerHTML;
     }
 
-    const original = pre.dataset.originalHtml;
+    const original = passage.dataset.originalHtml;
 
     let startVerse;
     let endVerse;
@@ -60,10 +57,10 @@ function emboldenVerses(verseRange) {
         );
     }
 
-    pre.innerHTML = updated;
+    passage.innerHTML = updated;
 
     // Scroll to first highlighted verse
-    const firstHighlighted = pre.querySelector('.highlighted-verse');
+    const firstHighlighted = passage.querySelector('.highlighted-verse');
 
     if (firstHighlighted) {
         firstHighlighted.scrollIntoView({
@@ -79,6 +76,7 @@ export async function bindReferenceEvents({
     onReference
 }) {
 
+    // TODO: Extract verse
     // /reference/<book>/<chapter>
     const match = window.location.pathname.match(
         /^\/reference\/([^/]+)\/(\d+)$/
@@ -98,7 +96,8 @@ export async function bindReferenceEvents({
         // TODO: Get book from abbreviation instead of using raw input
         header.textContent = `${book} ${chapter}`;
         renderMarkup(records);
-        emboldenVerses(records);
+        // TODO: Enable this
+        // emboldenVerses(records);
     } catch (e) {
         document.getElementById("passage").innerHTML = e.message;
     }
@@ -162,7 +161,7 @@ function renderMarkup(records) {
         `<p>
             ${passage
                 .join("")
-                // TODO: Remove consecutive blank lines
+                // Remove consecutive blank lines
                 .replace(/(<br\s*\/?>\s*){2,}/g, '<br><br>')
                 .trim()}
         </p>`;

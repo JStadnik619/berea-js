@@ -18,6 +18,7 @@
 }   
 
 /* ====== DARK MODE ====== */
+/* TODO: Hyperlinks */
 @media (prefers-color-scheme: dark) {
   body, h1.sticky-header {
     background-color: #121212;
