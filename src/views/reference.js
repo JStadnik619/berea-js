@@ -12,8 +12,10 @@ export function ReferenceView(
     // TODO: Left and right buttons that go to previous/next chapters
     // TODO: Get book from abbreviation instead of using raw input
     return `
-        ${TranslationDropdown(translations, activeTranslation)}
-        <h1 class="sticky-header">${params.book} ${params.chapter}</h1>
+        <div class="stick-to-top">
+            ${TranslationDropdown(translations, activeTranslation)}
+            <h1>${params.book} ${params.chapter}</h1>
+        </div>
         <div id="passage">
             Loading...
         </div>
@@ -72,8 +74,6 @@ function emboldenVerses(verseRange) {
     }
 }
 
-// <h1 class="sticky-header">${book} ${chapter}</h1>
-// <div id="passage"></div>
 export async function bindReferenceEvents({
     onReference,
     book,

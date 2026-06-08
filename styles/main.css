@@ -7,20 +7,19 @@
 /* TODO: In reference passage, prevent verse numbers from being the last characters on a wrapped line */
 
 /* Stick reference passage title (Book Chaper) to top of page */
-.sticky-header {
+.stick-to-top {
   position: sticky;
   top: 0; /* The threshold where it sticks */
   left: 0;
   width: 100%;
   z-index: 1000;
   background-color: #eee; /* Essential: opaque background prevents content showing through */
-  height: 60px;
 }   
 
 /* ====== DARK MODE ====== */
 /* TODO: Hyperlinks */
 @media (prefers-color-scheme: dark) {
-  body, h1.sticky-header {
+  body, div.stick-to-top {
     background-color: #121212;
     color: #eee;
   }
