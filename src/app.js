@@ -133,16 +133,22 @@ function getRoute() {
 
     // TODO: Set active translation from url path (/reference/<translation>/<book>/<chapter>/<verse>)
     // TODO: Extract verse (this next)
-    // /reference/<book>/<chapter>
+    // /reference/<book>/<chapter>/<verse>
     const match = path.match(
-        /^\/reference\/([^/]+)\/(\d+)$/
+        /^\/reference\/([^/]+)\/(\d+)\/(\d+(?:-\d+)?)$/
     );
     if (match) {
+        // TODO: Render chapter when verse not passed in
+        const [startVerse, endVerse = startVerse] =
+            match[3].split("-").map(Number);
+
         return {
             view: ReferenceView,
             params: {
                 book: decodeURIComponent(match[1]),
-                chapter: Number(match[2])
+                chapter: Number(match[2]),
+                startVerse: startVerse,
+                endVerse: endVerse,
             }
         };
     }
@@ -173,13 +179,14 @@ function router() {
     if (route.view === SearchView) {
         bindSearchEvents(searchActions);
     } else if (route.view === ReferenceView) {
-        const book = state.params.book;
-        const chapter = state.params.chapter;
+        const {book, chapter, startVerse, endVerse} = state.params
 
         bindReferenceEvents({
             onReference,
             book,
-            chapter
+            chapter,
+            startVerse,
+            endVerse
         });
     }
 }

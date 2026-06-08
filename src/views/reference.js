@@ -22,69 +22,17 @@ export function ReferenceView(
     `;
 }
 
-// TODO: Enable this with path var for verses
-function emboldenVerses(verseRange) {
-    const passage = document.getElementById("passage");
-
-    if (!passage) return;
-
-    // Preserve original HTML
-    if (!passage.dataset.originalHtml) {
-        passage.dataset.originalHtml = passage.innerHTML;
-    }
-
-    const original = passage.dataset.originalHtml;
-
-    let startVerse;
-    let endVerse;
-
-    // Parse formats like "6:9" or "3"
-    if (verseRange.includes(':')) {
-        [startVerse, endVerse] = verseRange
-            .split(':')
-            .map(Number);
-    } else {
-        startVerse = endVerse = Number(verseRange);
-    }
-
-    let updated = original;
-
-    for (let verse = endVerse; verse >= startVerse; verse--) {
-        const regex = new RegExp(
-            `(<sup>${verse}<\\/sup>[\\s\\S]*?)(?=<sup>\\d+<\\/sup>|$)`,
-            'g'
-        );
-
-        updated = updated.replace(
-            regex,
-            `<b class="highlighted-verse">$1</b>`
-        );
-    }
-
-    passage.innerHTML = updated;
-
-    // Scroll to first highlighted verse
-    const firstHighlighted = passage.querySelector('.highlighted-verse');
-
-    if (firstHighlighted) {
-        firstHighlighted.scrollIntoView({
-            behavior: 'instant',
-            block: 'center'
-        });
-    }
-}
-
 export async function bindReferenceEvents({
     onReference,
     book,
-    chapter
+    chapter,
+    startVerse,
+    endVerse
 }) {
 
     try {
         const records = await onReference({ book, chapter });
-        renderMarkup(records);
-        // TODO: Enable this
-        // emboldenVerses(records);
+        renderMarkup(records, startVerse, endVerse);
     } catch (e) {
         document.getElementById("passage").innerHTML = e.message;
     }
@@ -93,13 +41,14 @@ export async function bindReferenceEvents({
 // TODO: Prevent verse numbers from being the last characters of a line
 // TODO: Handle section headings, subtitles, acrostic letters
 // TODO: Render cross references/footnotes as alphabetic superscript with hover text
-function renderMarkup(records) {
+function renderMarkup(records, startVerse, endVerse) {
     const container = document.getElementById("passage");
     
     const paragraphMarkers = ["m", "pmo", "sc", "p", "pc"]
     const passage = [];
     let verseNumber = 0;
     let contiguousVerse = false;
+    let highlightOpen = false;
 
     for (const record of records) {
         let verseNumberStr = "";
@@ -110,6 +59,17 @@ function renderMarkup(records) {
         
         if (record.verse > verseNumber) {
             verseNumber = record.verse;
+
+            if (verseNumber === startVerse) {
+                highlightOpen = true;
+                passage.push("<b class=\"highlighted-verse\">");
+            }
+
+            if (verseNumber === endVerse + 1) {
+                passage.push("</b>");
+                highlightOpen = false;
+            }
+
             // TODO: Use a div instead of sup?
             verseNumberStr = `<sup>${verseNumber}</sup> `;
         }
@@ -144,6 +104,10 @@ function renderMarkup(records) {
         }
     }
 
+    if (highlightOpen) {
+        passage.push("</b>");
+    }
+
     container.innerHTML = 
         `<p>
             ${passage
@@ -152,4 +116,14 @@ function renderMarkup(records) {
                 .replace(/(<br\s*\/?>\s*){2,}/g, '<br><br>')
                 .trim()}
         </p>`;
+    
+    // Scroll to first highlighted verse
+    const firstHighlighted = container.querySelector('.highlighted-verse');
+
+    if (firstHighlighted) {
+        firstHighlighted.scrollIntoView({
+            behavior: 'instant',
+            block: 'center'
+        });
+    }
 }
