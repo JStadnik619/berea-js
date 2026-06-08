@@ -6,12 +6,14 @@ import {
 export function ReferenceView(
     translations,
     activeTranslation,
+    params
 ) {
     // TODO: form inputs that are pre-populated by link from search results
     // TODO: Left and right buttons that go to previous/next chapters
+    // TODO: Get book from abbreviation instead of using raw input
     return `
         ${TranslationDropdown(translations, activeTranslation)}
-        <h1 class="sticky-header"></h1>
+        <h1 class="sticky-header">${params.book} ${params.chapter}</h1>
         <div id="passage">
             Loading...
         </div>
@@ -73,28 +75,13 @@ function emboldenVerses(verseRange) {
 // <h1 class="sticky-header">${book} ${chapter}</h1>
 // <div id="passage"></div>
 export async function bindReferenceEvents({
-    onReference
+    onReference,
+    book,
+    chapter
 }) {
 
-    // TODO: Extract verse
-    // /reference/<book>/<chapter>
-    const match = window.location.pathname.match(
-        /^\/reference\/([^/]+)\/(\d+)$/
-    );
-
-    if (!match) return;
-
-    const book = decodeURIComponent(match[1]);
-    const chapter = Number(match[2]);
-
     try {
-        const records = await onReference({
-            book,
-            chapter
-        });
-        const header = document.getElementsByClassName("sticky-header")[0];
-        // TODO: Get book from abbreviation instead of using raw input
-        header.textContent = `${book} ${chapter}`;
+        const records = await onReference({ book, chapter });
         renderMarkup(records);
         // TODO: Enable this
         // emboldenVerses(records);

@@ -131,6 +131,8 @@ function getRoute() {
         };
     }
 
+    // TODO: Set active translation from url path (/reference/<translation>/<book>/<chapter>/<verse>)
+    // TODO: Extract verse (this next)
     // /reference/<book>/<chapter>
     const match = path.match(
         /^\/reference\/([^/]+)\/(\d+)$/
@@ -138,7 +140,6 @@ function getRoute() {
     if (match) {
         return {
             view: ReferenceView,
-            // TODO: Are these actually used?
             params: {
                 book: decodeURIComponent(match[1]),
                 chapter: Number(match[2])
@@ -163,7 +164,7 @@ function router() {
         route.view(
             state.translations,
             state.activeTranslation,
-            route.params
+            state.params
         );
 
     bindViewEvents();
@@ -172,8 +173,13 @@ function router() {
     if (route.view === SearchView) {
         bindSearchEvents(searchActions);
     } else if (route.view === ReferenceView) {
+        const book = state.params.book;
+        const chapter = state.params.chapter;
+
         bindReferenceEvents({
-            onReference
+            onReference,
+            book,
+            chapter
         });
     }
 }
