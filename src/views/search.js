@@ -69,6 +69,7 @@ export function bindSearchEvents({
         event.preventDefault();
 
         const formData = new FormData(form);
+        // TODO: Validate book & chapter inputs, book input -> actual book name
         const searchParams = {
             phrase: formData.get("phrase"),
             book: formData.get("book"),
@@ -81,9 +82,9 @@ export function bindSearchEvents({
             const description = `<h4>${
                 createResultsDescription(results.length, searchParams)
             }</h4>`;
-            // TODO: Link href to verse's reference page
             const verses = results.map(verse =>
-                `<a href="">${verse.book} ${verse.chapter}:${verse.verse}</a>
+                `<a href="/reference/${verse.book}/${verse.chapter}/${verse.verse}">
+                    ${verse.book} ${verse.chapter}:${verse.verse}</a>
                 <div>${verse.text}</div>
                 `
             ).join("");

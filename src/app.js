@@ -132,7 +132,6 @@ function getRoute() {
     }
 
     // TODO: Set active translation from url path (/reference/<translation>/<book>/<chapter>/<verse>)
-    // TODO: Extract verse (this next)
     // /reference/<book>/<chapter>/<verse>
     const match = path.match(
         /^\/reference\/([^/]+)\/(\d+)\/(\d+(?:-\d+)?)$/
