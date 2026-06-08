@@ -82,6 +82,7 @@ export function bindSearchEvents({
             const description = `<h4>${
                 createResultsDescription(results.length, searchParams)
             }</h4>`;
+            // TODO: Add translation to path
             const verses = results.map(verse =>
                 `<a href="/reference/${verse.book}/${verse.chapter}/${verse.verse}">
                     ${verse.book} ${verse.chapter}:${verse.verse}</a>
