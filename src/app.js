@@ -28,6 +28,7 @@ const state = {
 }
 
 // BUG: Setting the translation clears the search form
+// TODO: Display translation in the URL
 async function setActiveTranslation(name) {
     state.activeTranslation = name;
     state.dbs[name] = await loadDatabaseOnDemand(name);
@@ -105,6 +106,7 @@ const searchActions = {
     onSearch
 }
 
+// BUG: Active translation is not preserved between search result and reference link
 async function onReference({
     book,
     chapter,
@@ -219,15 +221,6 @@ function navigate(path, params = {}) {
 
     history.pushState({}, "", url);
     // router();  // remove this for onSearch?
-}
-
-
-
-// IndexDB & DB Loading
-// TODO: Use this in loadDatabaseOnDemand?
-async function getSQLiteBlob(name, buffer) {
-    const dbId = await openStore(name, buffer);
-    state.dbs[name] = dbId;
 }
 
 // On-demand DB loading
