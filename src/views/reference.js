@@ -1,5 +1,4 @@
 // TODO: Make the translation component global
-// BUG: Selecting non-default translation raises db.selectObject is not a function
 import {
     TranslationDropdown
 } from "../components/translation-dropdown.js";

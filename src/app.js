@@ -27,10 +27,9 @@ const state = {
     params: {}
 }
 
-// BUG: Switching between translations raises db.exec is not a function for subsequent search
-function setActiveTranslation(name) {
+async function setActiveTranslation(name) {
     state.activeTranslation = name;
-    state.dbs[name] = loadDatabaseOnDemand(name);
+    state.dbs[name] = await loadDatabaseOnDemand(name);
     router();
 }
 
@@ -43,7 +42,18 @@ async function handleDownloadTranslation(name) {
 async function handleDeleteTranslation(name) {
     await deleteTranslation(name);
     state.translations = await loadTranslationMetadata();
-    // TODO: delete from state.dbs if present
+    delete state.dbs[name];
+
+    //  Update active translation
+    if (state.activeTranslation === name) {
+        for (const [translation, downloaded] of Object.entries(state.translations)) {
+            if (downloaded) {
+                state.activeTranslation = translation;
+                break;
+            }
+        }
+    }
+
     router();
 }
 
@@ -249,8 +259,8 @@ function handleAction(e) {
 async function loadDatabaseOnDemand(name) {
     if (state.dbs[name]) return state.dbs[name];
 
-    const buffer = await get("sqlite", name)
-    if (!buffer) throw new Error(`Missing DB in IndexedDB: ${name}`)
+    const buffer = await get("sqlite", name);
+    if (!buffer) throw new Error(`Missing DB in IndexedDB: ${name}`);
 
     const bytes = new Uint8Array(buffer);
 
