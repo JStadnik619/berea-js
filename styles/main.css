@@ -1,10 +1,6 @@
 @import "./translation-dropdown.css";
 @import "./search.css";
-
-
-/* TODO: anchor the results description to the bottom of the search form */
-
-/* TODO: In reference passage, prevent verse numbers from being the last characters on a wrapped line */
+@import "./reference.css";
 
 /* Stick reference passage title (Book Chaper) to top of page */
 .stick-to-top {

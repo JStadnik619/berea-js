@@ -1,0 +1,13 @@
+/* TODO: Prevent verse numbers from being the last characters on a wrapped line */
+
+#passage {
+  padding: 1rem;
+}
+
+/* Applies only to screens between 1000px and 2000px */
+@media (min-width: 1000px) and (max-width: 2000px) {
+  #passage {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+}

@@ -12,7 +12,6 @@ export function ReferenceView(
     // TODO: form inputs that are pre-populated by link from search results
     // TODO: Left and right buttons that go to previous/next chapters
     // TODO: Get book from abbreviation instead of using raw input
-    // TODO: Margins for passage text
     return `
         <div class="stick-to-top">
             ${TranslationDropdown(translations, activeTranslation)}

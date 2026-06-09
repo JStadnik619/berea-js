@@ -1,3 +1,5 @@
+/* TODO: anchor the results description to the bottom of the search form */
+
 /* ====== BASE FORM STYLING ====== */
 form#search-form {
   position: fixed;
@@ -23,10 +25,16 @@ form#search-form {
 
 /* Add top padding to content so it isn't hidden under the fixed form */
 #search-results {
-  max-width: 600px;
-  margin: 0 auto;
   padding: 1rem;
   padding-top: 18rem; /* adjust based on form height */
+}
+
+/* Applies only to screens between 1000px and 2000px */
+@media (min-width: 1000px) and (max-width: 2000px) {
+  #search-results {
+    max-width: 600px;
+    margin: 0 auto;
+  }
 }
 
 /* ====== LABELS AND INPUTS ====== */
