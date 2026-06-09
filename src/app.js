@@ -192,7 +192,6 @@ function router() {
             state.params
         );
 
-    bindViewEvents();
     bindTranslationDropdown(translationActions);
 
     if (route.view === SearchView) {
@@ -229,38 +228,6 @@ function navigate(path, params = {}) {
 async function getSQLiteBlob(name, buffer) {
     const dbId = await openStore(name, buffer);
     state.dbs[name] = dbId;
-}
-
-// Event binding (after render)
-// TODO: This is ununused
-function bindViewEvents() {
-    // document.querySelectorAll("[data-link]").forEach(el => {
-    //     el.addEventListener("click", (e) => {
-    //         e.preventDefault();
-    //         navigate(el.getAttribute("href"))
-    //     });
-    // });
-
-    // document.querySelectorAll("[data-action]").forEach(el => {
-    //     el.addEventListener("click", handleAction);
-    // });
-}
-
-// TODO: This is redundant
-// Action handler
-
-function handleAction(e) {
-    const action = e.target.dataset.action;
-
-    if (action === "load-db") {
-        loadDatabaseOnDemand(e.target.dataset.name);
-    }
-
-    if (action === "search") {
-        navigate("/search", {
-            q: document.querySelector("#query").value
-        });
-    }
 }
 
 // On-demand DB loading
