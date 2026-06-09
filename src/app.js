@@ -27,6 +27,7 @@ const state = {
     params: {}
 }
 
+// BUG: Setting the translation clears the search form
 async function setActiveTranslation(name) {
     state.activeTranslation = name;
     state.dbs[name] = await loadDatabaseOnDemand(name);
@@ -63,13 +64,21 @@ const translationActions = {
     onDelete: handleDeleteTranslation
 }
 
-// TODO: Update url params, populate form & results from url request
+// BUG: Updating the translation clears the search form
+// TODO: Populate form & results from url request
 async function onSearch({
     phrase,
     book,
     chapter,
     testament,
 }) {
+    navigate("/search", {
+        phrase,
+        book,
+        chapter,
+        testament
+    });
+
     let db = state.dbs[state.activeTranslation];
 
     if (!db) {
@@ -210,7 +219,7 @@ function navigate(path, params = {}) {
     );
 
     history.pushState({}, "", url);
-    router();
+    // router();  // remove this for onSearch?
 }
 
 
@@ -223,18 +232,18 @@ async function getSQLiteBlob(name, buffer) {
 }
 
 // Event binding (after render)
-
+// TODO: This is ununused
 function bindViewEvents() {
-    document.querySelectorAll("[data-link]").forEach(el => {
-        el.addEventListener("click", (e) => {
-            e.preventDefault();
-            navigate(el.getAttribute("href"))
-        });
-    });
+    // document.querySelectorAll("[data-link]").forEach(el => {
+    //     el.addEventListener("click", (e) => {
+    //         e.preventDefault();
+    //         navigate(el.getAttribute("href"))
+    //     });
+    // });
 
-    document.querySelectorAll("[data-action]").forEach(el => {
-        el.addEventListener("click", handleAction);
-    });
+    // document.querySelectorAll("[data-action]").forEach(el => {
+    //     el.addEventListener("click", handleAction);
+    // });
 }
 
 // TODO: This is redundant
