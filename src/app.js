@@ -27,7 +27,6 @@ const state = {
     params: {}
 }
 
-// BUG: Setting the translation clears the search form
 // TODO: Display translation in the URL
 async function setActiveTranslation(name) {
     state.activeTranslation = name;
@@ -105,17 +104,19 @@ async function onSearch(searchParams, updateUrl = true) {
 }
 
 // BUG: Active translation is not preserved between search result and reference link
-async function onReference({
-    book,
-    chapter,
-}) {
+async function onReference(params, updateUrl = true) {
+    if (updateUrl) {
+        navigate("/reference", params);
+    }
+    
     let db = state.dbs[state.activeTranslation];
 
     if (!db) {
         db = await loadDatabaseOnDemand(state.activeTranslation);
     }
 
-    return getMarkupByChapter(db, book, chapter);
+    return getMarkupByChapter(db, params.book, params.chapter);
+    // TODO: getMarkupByBook if chapter is omitted
 }
 
 // Bootstrap
@@ -159,22 +160,16 @@ function getRoute() {
     }
 
     // TODO: Set active translation from url path (/reference/<translation>/<book>/<chapter>/<verse>)
-    // /reference/<book>/<chapter>/<verse>
-    const match = path.match(
-        /^\/reference\/([^/]+)\/(\d+)\/(\d+(?:-\d+)?)$/
-    );
-    if (match) {
-        // TODO: Render chapter when verse not passed in
-        const [startVerse, endVerse = startVerse] =
-            match[3].split("-").map(Number);
+    
+    if (path === "/reference") {
+        const params = new URLSearchParams(window.location.search);
 
         return {
             view: ReferenceView,
             params: {
-                book: decodeURIComponent(match[1]),
-                chapter: Number(match[2]),
-                startVerse: startVerse,
-                endVerse: endVerse,
+                book: params.get("book") || "",
+                chapter: params.get("chapter") || "",
+                verse: params.get("verse") || ""
             }
         };
     }
@@ -211,15 +206,10 @@ function router() {
             ).then();
         }
     } else if (route.view === ReferenceView) {
-        const {book, chapter, startVerse, endVerse} = state.params
-
-        bindReferenceEvents({
-            onReference,
-            book,
-            chapter,
-            startVerse,
-            endVerse
-        });
+        bindReferenceEvents(
+            state.params,
+            params => onReference(params, false)
+        );
     }
 }
 

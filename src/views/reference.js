@@ -13,7 +13,24 @@ export function ReferenceView(
     // TODO: Get book from abbreviation instead of using raw input
     return `
         <div class="stick-to-top">
-            ${TranslationDropdown(translations, activeTranslation)}
+            <form id="reference-form" method="GET">
+                ${TranslationDropdown(translations, activeTranslation)}
+                <label>
+                    Book
+                    <!-- TODO: Make this a combo box -->
+                    <input type="text" name="book" value="${params.book}">
+                </label>
+                <label>
+                    Chapter
+                    <!-- TODO: Make this a combo box -->
+                    <input type="text" name="chapter" value="${params.chapter}">
+                </label>
+                <label>
+                    Verse(s)
+                    <input type="text" name="verse" value="${params.verse}">
+                </label>
+                <input type="submit" value="Search">
+            </form>
             <h1>${params.book} ${params.chapter}</h1>
         </div>
         <div id="passage">
@@ -22,16 +39,15 @@ export function ReferenceView(
     `;
 }
 
-export async function bindReferenceEvents({
-    onReference,
-    book,
-    chapter,
-    startVerse,
-    endVerse
-}) {
+export async function bindReferenceEvents(
+    params,
+    onReference
+) {
 
     try {
-        const records = await onReference({ book, chapter });
+        const records = await onReference(params);
+        const [startVerse, endVerse = startVerse] =
+            params.verse.split("-").map(Number);
         renderMarkup(records, startVerse, endVerse);
     } catch (e) {
         document.getElementById("passage").innerHTML = e.message;

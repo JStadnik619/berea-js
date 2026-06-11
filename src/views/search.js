@@ -17,22 +17,22 @@ export function SearchView(
             </label>
             <div>Optional inputs: 
                 <label>
-                Book
-                <!-- TODO: Make this a combo box -->
-                <input type="text" name="book" value="${params.book}">
+                    Book
+                    <!-- TODO: Make this a combo box -->
+                    <input type="text" name="book" value="${params.book}">
                 </label>
                 <label>
-                Chapter
-                <!-- TODO: Make this a combo box -->
-                <input type="text" name="chapter" value="${params.chapter}">
+                    Chapter
+                    <!-- TODO: Make this a combo box -->
+                    <input type="text" name="chapter" value="${params.chapter}">
                 </label>
                 <label>
-                Testament
-                <select name="testament">
-                    <option value="Both" ${params.testament === "Both" ? "selected" : ""}>Both</option>
-                    <option value="New Testament" ${params.testament === "New Testament" ? "selected" : ""}>New Testament</option>
-                    <option value="Old Testament" ${params.testament === "Old Testament" ? "selected" : ""}>Old Testament</option>
-                </select>
+                    Testament
+                    <select name="testament">
+                        <option value="Both" ${params.testament === "Both" ? "selected" : ""}>Both</option>
+                        <option value="New Testament" ${params.testament === "New Testament" ? "selected" : ""}>New Testament</option>
+                        <option value="Old Testament" ${params.testament === "Old Testament" ? "selected" : ""}>Old Testament</option>
+                    </select>
                 </label>
             </div>
             <input type="submit" value="Search">
@@ -70,7 +70,7 @@ export async function performSearch(searchParams, onSearch) {
 
         // TODO: Add translation to path
         const verses = results.map(verse =>
-            `<a href="/reference/${verse.book}/${verse.chapter}/${verse.verse}">
+            `<a href="/reference?book=${verse.book}&chapter=${verse.chapter}&verse=${verse.verse}">
                 ${verse.book} ${verse.chapter}:${verse.verse}</a>
             <div>${verse.text}</div>
             `
