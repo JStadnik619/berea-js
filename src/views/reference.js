@@ -8,7 +8,6 @@ export function ReferenceView(
     activeTranslation,
     params
 ) {
-    // TODO: form inputs that are pre-populated by link from search results
     // TODO: Left and right buttons that go to previous/next chapters
     // TODO: Get book from abbreviation instead of using raw input
     return `
