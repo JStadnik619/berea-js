@@ -3,31 +3,35 @@ import {
     TranslationDropdown
 } from "../components/translation-dropdown.js";
 
-export function SearchView(translations, activeTranslation) {
+export function SearchView(
+    translations,
+    activeTranslation,
+    params
+) {
     return `
         <form id="search-form" method="GET">
             ${TranslationDropdown(translations, activeTranslation)}
             <label>
                 Phrase
-                <input type="text" name="phrase">
+                <input type="text" name="phrase" value="${params.phrase}">
             </label>
             <div>Optional inputs: 
                 <label>
                 Book
                 <!-- TODO: Make this a combo box -->
-                <input type="text" name="book">
+                <input type="text" name="book" value="${params.book}">
                 </label>
                 <label>
                 Chapter
                 <!-- TODO: Make this a combo box -->
-                <input type="text" name="chapter">
+                <input type="text" name="chapter" value="${params.chapter}">
                 </label>
                 <label>
                 Testament
                 <select name="testament">
-                    <option value="Both" selected>Both</option>
-                    <option value="New Testament">New Testament</option>
-                    <option value="Old Testament">Old Testament</option>
+                    <option value="Both" ${params.testament === "Both" ? "selected" : ""}>Both</option>
+                    <option value="New Testament" ${params.testament === "New Testament" ? "selected" : ""}>New Testament</option>
+                    <option value="Old Testament" ${params.testament === "Old Testament" ? "selected" : ""}>Old Testament</option>
                 </select>
                 </label>
             </div>
@@ -56,9 +60,37 @@ function createResultsDescription(result_count, searchParams) {
     return description;
 }
 
-export function bindSearchEvents({
-    onSearch
-}) {
+export async function performSearch(searchParams, onSearch) {
+    try {
+        
+        const results = await onSearch(searchParams);
+        const description = `<h4>${
+            createResultsDescription(results.length, searchParams)
+        }</h4>`;
+
+        // TODO: Add translation to path
+        const verses = results.map(verse =>
+            `<a href="/reference/${verse.book}/${verse.chapter}/${verse.verse}">
+                ${verse.book} ${verse.chapter}:${verse.verse}</a>
+            <div>${verse.text}</div>
+            `
+        ).join("");
+
+        document.getElementById("search-results").innerHTML = 
+            description + verses
+
+    } catch (e) {
+        let errorMessage = e.message;
+
+        if (e.message.includes("fts5")) {
+            errorMessage = `Invalid input phrase='${searchParams.phrase}'.`;
+        } 
+        
+        document.getElementById("search-results").innerHTML = errorMessage;
+    }
+}
+
+export function bindSearchEvents(onSearch) {
     const form = document.getElementById("search-form");
 
     if (!form || form.dataset.bound) return;
@@ -77,27 +109,6 @@ export function bindSearchEvents({
             testament: formData.get("testament")
         }
 
-        try {
-            const results = await onSearch(searchParams);
-            const description = `<h4>${
-                createResultsDescription(results.length, searchParams)
-            }</h4>`;
-            // TODO: Add translation to path
-            const verses = results.map(verse =>
-                `<a href="/reference/${verse.book}/${verse.chapter}/${verse.verse}">
-                    ${verse.book} ${verse.chapter}:${verse.verse}</a>
-                <div>${verse.text}</div>
-                `
-            ).join("");
-            document.getElementById("search-results").innerHTML = description + verses
-        } catch (e) {
-            let errorMessage = e.message;
-
-            if (e.message.includes("fts5")) {
-                errorMessage = `Invalid input phrase='${searchParams.phrase}'.`;
-            } 
-            
-            document.getElementById("search-results").innerHTML = errorMessage;
-        }
+        await performSearch(searchParams, onSearch);
     });
 }

@@ -12,7 +12,7 @@ import {
     searchChapter,
     getMarkupByChapter
 } from "./services/bible.js";
-import { SearchView, bindSearchEvents } from "./views/search.js";
+import { SearchView, bindSearchEvents, performSearch } from "./views/search.js";
 import { getSQLite3 } from "./services/sqlite.js";
 import { 
     ReferenceView,
@@ -65,20 +65,10 @@ const translationActions = {
     onDelete: handleDeleteTranslation
 }
 
-// BUG: Updating the translation clears the search form
-// TODO: Populate form & results from url request
-async function onSearch({
-    phrase,
-    book,
-    chapter,
-    testament,
-}) {
-    navigate("/search", {
-        phrase,
-        book,
-        chapter,
-        testament
-    });
+async function onSearch(searchParams, updateUrl = true) {
+    if (updateUrl) {
+        navigate("/search", searchParams);
+    }
 
     let db = state.dbs[state.activeTranslation];
 
@@ -88,22 +78,30 @@ async function onSearch({
 
     let verseRecords = []
 
-    if (book && chapter) {
-        verseRecords = await searchChapter(db, phrase, book, chapter);
-    } else if (book) {
-        verseRecords = await searchBook(db, phrase, book);
-    } else if (testament !== 'Both') {
-        verseRecords = await searchTestament(db, phrase, testament);
+    if (searchParams.book && searchParams.chapter) {
+        verseRecords = await searchChapter(
+            db,
+            searchParams.phrase,
+            searchParams.book,
+            searchParams.chapter
+        );
+    } else if (searchParams.book) {
+        verseRecords = await searchBook(
+            db,
+            searchParams.phrase,
+            searchParams.book
+        );
+    } else if (searchParams.testament !== 'Both') {
+        verseRecords = await searchTestament(
+            db,
+            searchParams.phrase,
+            searchParams.testament
+        );
     } else {
-        verseRecords = await searchBible(db, phrase);
+        verseRecords = await searchBible(db, searchParams.phrase);
     }
 
     return verseRecords;
-}
-
-// TODO: Just pass onSearch directly
-const searchActions = {
-    onSearch
 }
 
 // BUG: Active translation is not preserved between search result and reference link
@@ -147,9 +145,16 @@ function getRoute() {
         "/search",
     ]
     if (searchRoutes.includes(path)) {
+        const params = new URLSearchParams(window.location.search);
+
         return {
             view: SearchView,
-            params: {}
+            params: {
+                phrase: params.get("phrase") || "",
+                book: params.get("book") || "",
+                chapter: params.get("chapter") || "",
+                testament: params.get("testament") || "Both"
+            }
         };
     }
 
@@ -197,7 +202,14 @@ function router() {
     bindTranslationDropdown(translationActions);
 
     if (route.view === SearchView) {
-        bindSearchEvents(searchActions);
+        bindSearchEvents(onSearch);
+
+        if (state.params.phrase) {
+            performSearch(
+                state.params,
+                params => onSearch(params, false)
+            ).then();
+        }
     } else if (route.view === ReferenceView) {
         const {book, chapter, startVerse, endVerse} = state.params
 
