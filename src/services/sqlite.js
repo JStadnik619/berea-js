@@ -1,3 +1,4 @@
+// sqlite-wasm is required for FTS5 support
 import sqlite3InitModule from "../../lib/sqlite-wasm/sqlite3.mjs";
 
 let promise = null;
