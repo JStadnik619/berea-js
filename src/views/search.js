@@ -1,4 +1,3 @@
-// TODO: Make the translation component global
 import {
     TranslationDropdown
 } from "../components/translation-dropdown.js";
@@ -41,7 +40,6 @@ export function SearchView(
 }
 
 // TODO: Map book input to actual book name in onSearch callback
-// TODO: Get translation from translation-toggle
 function createResultsDescription(result_count, searchParams) {
     let description = ""
     const {translation, phrase, book, chapter, testament} = searchParams;
@@ -67,7 +65,6 @@ export async function performSearch(searchParams, onSearch) {
             createResultsDescription(results.length, searchParams)
         }</h4>`;
 
-        // TODO: Add translation to path
         const verses = results.map(verse =>
             `<a href="/reference?translation=${searchParams.translation}&book=${verse.book}&chapter=${verse.chapter}&verse=${verse.verse}">
                 ${verse.book} ${verse.chapter}:${verse.verse}</a>

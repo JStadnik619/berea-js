@@ -1,5 +1,3 @@
-// TODO: Migrate sqlite storage to OPFS
-
 const DB_NAME = "berea-db";
 const DB_VERSION = 1;
 

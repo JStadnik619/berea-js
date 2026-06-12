@@ -1,4 +1,3 @@
-// TODO: Make the translation component global
 import {
     TranslationDropdown
 } from "../components/translation-dropdown.js";
