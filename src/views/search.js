@@ -5,26 +5,25 @@ import {
 
 export function SearchView(
     translations,
-    activeTranslation,
     params
 ) {
     return `
         <form id="search-form" method="GET">
-            ${TranslationDropdown(translations, activeTranslation)}
+            ${TranslationDropdown(translations, params.translation || "BSB")}
             <label>
                 Phrase
-                <input type="text" name="phrase" value="${params.phrase}">
+                <input type="text" name="phrase" value="${params.phrase || ""}">
             </label>
             <div>Optional inputs: 
                 <label>
                     Book
                     <!-- TODO: Make this a combo box -->
-                    <input type="text" name="book" value="${params.book}">
+                    <input type="text" name="book" value="${params.book || ""}">
                 </label>
                 <label>
                     Chapter
                     <!-- TODO: Make this a combo box -->
-                    <input type="text" name="chapter" value="${params.chapter}">
+                    <input type="text" name="chapter" value="${params.chapter || ""}">
                 </label>
                 <label>
                     Testament
@@ -45,16 +44,16 @@ export function SearchView(
 // TODO: Get translation from translation-toggle
 function createResultsDescription(result_count, searchParams) {
     let description = ""
-    const {phrase, book, chapter, testament} = searchParams;
+    const {translation, phrase, book, chapter, testament} = searchParams;
     
     if (book && chapter) {
-        description = `${result_count} occurrences of '${phrase}' in ${book} ${chapter}`
+        description = `${result_count} occurrences of '${phrase}' in ${book} ${chapter} (${translation})`
     } else if (book) {
-        description = `${result_count} occurrences of '${phrase}' in ${book}`
+        description = `${result_count} occurrences of '${phrase}' in ${book} (${translation})`
     } else if (testament !== 'Both') {
-        description = `${result_count} occurrences of '${phrase}' in the ${testament}`
+        description = `${result_count} occurrences of '${phrase}' in the ${testament} (${translation})`
     } else {
-        description = `${result_count} occurrences of '${phrase}'`
+        description = `${result_count} occurrences of '${phrase}' in the ${translation} Bible`
     }
 
     return description;
@@ -70,7 +69,7 @@ export async function performSearch(searchParams, onSearch) {
 
         // TODO: Add translation to path
         const verses = results.map(verse =>
-            `<a href="/reference?book=${verse.book}&chapter=${verse.chapter}&verse=${verse.verse}">
+            `<a href="/reference?translation=${searchParams.translation}&book=${verse.book}&chapter=${verse.chapter}&verse=${verse.verse}">
                 ${verse.book} ${verse.chapter}:${verse.verse}</a>
             <div>${verse.text}</div>
             `
@@ -81,6 +80,7 @@ export async function performSearch(searchParams, onSearch) {
 
     } catch (e) {
         let errorMessage = e.message;
+        console.error(e);
 
         if (e.message.includes("fts5")) {
             errorMessage = `Invalid input phrase='${searchParams.phrase}'.`;
@@ -103,6 +103,7 @@ export function bindSearchEvents(onSearch) {
         const formData = new FormData(form);
         // TODO: Validate book & chapter inputs, book input -> actual book name
         const searchParams = {
+            translation: formData.get("translation"),
             phrase: formData.get("phrase"),
             book: formData.get("book"),
             chapter: formData.get("chapter"),

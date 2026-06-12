@@ -21,23 +21,25 @@ import {
 
 const state = {
     dbs: {},  // loaded SQLite translations
-    activeTranslation: "BSB",  // current translation
-    translations: {},
+    translations: {},  // whether each translation is downloaded
     route: null,
     params: {}
 }
 
-// TODO: Display translation in the URL
 async function setActiveTranslation(name) {
-    state.activeTranslation = name;
     state.dbs[name] = await loadDatabaseOnDemand(name);
+
+    const url = new URL(window.location);
+    url.searchParams.set("translation", name);
+    history.replaceState({}, "", url);
+
     router();
 }
 
 async function handleDownloadTranslation(name) {
     await downloadTranslation(name);
     state.translations = await loadTranslationMetadata();
-    router();
+    await setActiveTranslation(name);
 }
 
 async function handleDeleteTranslation(name) {
@@ -45,17 +47,20 @@ async function handleDeleteTranslation(name) {
     state.translations = await loadTranslationMetadata();
     delete state.dbs[name];
 
-    //  Update active translation
-    if (state.activeTranslation === name) {
+    // Update active translation
+    const url = new URL(window.location);
+    const activeTranslation = url.searchParams.get("translation");
+
+    if (activeTranslation === name) {
         for (const [translation, downloaded] of Object.entries(state.translations)) {
             if (downloaded) {
-                state.activeTranslation = translation;
+                await setActiveTranslation(translation);
                 break;
             }
         }
+    } else {
+        router();
     }
-
-    router();
 }
 
 const translationActions = {
@@ -69,10 +74,10 @@ async function onSearch(searchParams, updateUrl = true) {
         navigate("/search", searchParams);
     }
 
-    let db = state.dbs[state.activeTranslation];
+    let db = state.dbs[searchParams.translation];
 
     if (!db) {
-        db = await loadDatabaseOnDemand(state.activeTranslation);
+        db = await loadDatabaseOnDemand(searchParams.translation);
     }
 
     let verseRecords = []
@@ -103,16 +108,15 @@ async function onSearch(searchParams, updateUrl = true) {
     return verseRecords;
 }
 
-// BUG: Active translation is not preserved between search result and reference link
 async function onReference(params, updateUrl = true) {
     if (updateUrl) {
         navigate("/reference", params);
     }
     
-    let db = state.dbs[state.activeTranslation];
+    let db = state.dbs[params.translation];
 
     if (!db) {
-        db = await loadDatabaseOnDemand(state.activeTranslation);
+        db = await loadDatabaseOnDemand(params.translation);
     }
 
     return getMarkupByChapter(db, params.book, params.chapter);
@@ -151,6 +155,7 @@ function getRoute() {
         return {
             view: SearchView,
             params: {
+                translation: params.get("translation"),
                 phrase: params.get("phrase") || "",
                 book: params.get("book") || "",
                 chapter: params.get("chapter") || "",
@@ -159,14 +164,13 @@ function getRoute() {
         };
     }
 
-    // TODO: Set active translation from url path (/reference/<translation>/<book>/<chapter>/<verse>)
-    
     if (path === "/reference") {
         const params = new URLSearchParams(window.location.search);
 
         return {
             view: ReferenceView,
             params: {
+                translation: params.get("translation"),
                 book: params.get("book") || "",
                 chapter: params.get("chapter") || "",
                 verse: params.get("verse") || ""
@@ -190,7 +194,6 @@ function router() {
     document.getElementById("app").innerHTML =
         route.view(
             state.translations,
-            state.activeTranslation,
             state.params
         );
 
@@ -267,6 +270,7 @@ async function loadDatabaseOnDemand(name) {
 //     try {
 //         await navigator.serviceWorker.register("/sw.js")
 //     } catch (e) {
+//             console.error(e);   
 //         console.warn("SW failed:", e);
 //     }
 // }

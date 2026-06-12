@@ -5,7 +5,6 @@ import {
 
 export function ReferenceView(
     translations,
-    activeTranslation,
     params
 ) {
     // TODO: Left and right buttons that go to previous/next chapters
@@ -13,24 +12,24 @@ export function ReferenceView(
     return `
         <div class="stick-to-top">
             <form id="reference-form" method="GET">
-                ${TranslationDropdown(translations, activeTranslation)}
+                ${TranslationDropdown(translations, params.translation || "BSB")}
                 <label>
                     Book
                     <!-- TODO: Make this a combo box -->
-                    <input type="text" name="book" value="${params.book}">
+                    <input type="text" name="book" value="${params.book || ""}">
                 </label>
                 <label>
                     Chapter
                     <!-- TODO: Make this a combo box -->
-                    <input type="text" name="chapter" value="${params.chapter}">
+                    <input type="text" name="chapter" value="${params.chapter || ""}">
                 </label>
                 <label>
                     Verse(s)
-                    <input type="text" name="verse" value="${params.verse}">
+                    <input type="text" name="verse" value="${params.verse || ""}">
                 </label>
-                <input type="submit" value="Search">
+                <input type="submit" value="Go">
             </form>
-            <h1>${params.book} ${params.chapter}</h1>
+            <h1>${params.book || ""} ${params.chapter || ""}</h1>
         </div>
         <div id="passage">
             Loading...
@@ -49,6 +48,7 @@ export async function bindReferenceEvents(
             params.verse.split("-").map(Number);
         renderMarkup(records, startVerse, endVerse);
     } catch (e) {
+        console.error(e);
         document.getElementById("passage").innerHTML = e.message;
     }
 }

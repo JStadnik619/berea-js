@@ -4,6 +4,12 @@ export function TranslationDropdown(
 ) {
     return `
         <div class="translation-dropdown">
+            <input
+                type="hidden"
+                name="translation"
+                id="translation-input"
+                value="${activeTranslation}">
+
             <span>Translation</span>
             <button
                 type="button"
@@ -97,6 +103,16 @@ export function bindTranslationDropdown({
         .forEach(item => {
 
             item.addEventListener("click", () => {
+                const translation = item.dataset.translation;
+
+                document.getElementById("translation-input").value =
+                    translation;
+
+                document.getElementById("translation-toggle").textContent =
+                    `${translation} ▼`;
+
+                menu.classList.add("hidden");
+
                 onSelect(item.dataset.translation);
             });
         });
