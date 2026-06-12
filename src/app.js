@@ -148,6 +148,7 @@ function getRoute() {
         "/index.html",
         "/",
         "/search",
+        "/berea-js/",  // default path in GitHub Pages
     ]
     if (searchRoutes.includes(path)) {
         const params = new URLSearchParams(window.location.search);
