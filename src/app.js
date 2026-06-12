@@ -230,6 +230,7 @@ function navigate(path, params = {}) {
 
 // On-demand DB loading
 
+// TODO: OPFS may be currently supported on iOS
 /**
 Since OPFS isn't reliably available on iOS browsers, SQLite can't simply open
 a persistent file. Prebuilt databases are stored in IndexedDB as ArrayBuffers
