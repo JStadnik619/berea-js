@@ -7,7 +7,7 @@ export async function getSQLite3() {
     if (promise) return promise;
 
     promise = sqlite3InitModule({
-        locateFile: file => `/lib/sqlite-wasm/${file}`
+        locateFile: file => `./lib/sqlite-wasm/${file}`
     });
 
     return promise;
