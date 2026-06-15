@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <!-- GitHub Pages SPA workaround: 404's are routed back to / -->
+    <script>
+        const path = window.location.pathname;
+        const search = window.location.search;
+        const hash = window.location.hash;
+
+        sessionStorage.setItem(
+            "redirect",
+            path + search + hash
+        );
+
+        window.location.replace("./");
+    </script>
+</head>
+<body></body>
+</html>

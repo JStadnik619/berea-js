@@ -1,3 +1,4 @@
+import { buildPath, stripBasePath } from "./services/path.js";
 import { set, get, openStore } from "./services/idb.js";
 import { bindTranslationDropdown } from "./components/translation-dropdown.js";
 import { 
@@ -128,6 +129,19 @@ async function onReference(params, updateUrl = true) {
 window.addEventListener("DOMContentLoaded", init);
 
 async function init() {
+    // GitHub Pages SPA workaround: 404's are routed back to /
+    const redirect = sessionStorage.getItem("redirect");
+
+    if (redirect) {
+        sessionStorage.removeItem("redirect");
+
+        history.replaceState(
+            null,
+            "",
+            redirect
+        );
+    }
+
     state.translations = await loadTranslationMetadata()
 
     // await registerServiceWorker();  // safe no-op if offline
@@ -142,13 +156,11 @@ async function init() {
 }
 
 function getRoute() {
-    const path = window.location.pathname
-
+    const path = stripBasePath(window.location.pathname);
     const searchRoutes = [
         "/index.html",
         "/",
         "/search",
-        "/berea-js/",  // default path in GitHub Pages
     ]
     if (searchRoutes.includes(path)) {
         const params = new URLSearchParams(window.location.search);
@@ -219,7 +231,7 @@ function router() {
 
 // Update URL
 function navigate(path, params = {}) {
-    const url = new URL(window.location.origin + path)
+    const url = new URL(window.location.origin + buildPath(path));
 
     Object.entries(params).forEach(([k, v]) =>
         url.searchParams.set(k, v)

@@ -7,7 +7,12 @@ export async function getSQLite3() {
     if (promise) return promise;
 
     promise = sqlite3InitModule({
-        locateFile: file => `./lib/sqlite-wasm/${file}`
+        locateFile: file => 
+            // Accounts for repo name URL prefix added by GitHub Pages
+            new URL(
+                `../../lib/sqlite-wasm/${file}`,
+                import.meta.url
+            ).href
     });
 
     return promise;
