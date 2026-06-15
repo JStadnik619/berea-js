@@ -70,7 +70,7 @@ export async function performSearch(searchParams, onSearch) {
             const path = buildPath(
                 `/reference?translation=${searchParams.translation}&book=${verse.book}&chapter=${verse.chapter}&verse=${verse.verse}`
             );
-            `<a href="${path}">
+            return `<a href="${path}">
                 ${verse.book} ${verse.chapter}:${verse.verse}</a>
             <div>${verse.text}</div>
             `
