@@ -1,6 +1,7 @@
 import {
     TranslationDropdown
 } from "../components/translation-dropdown.js";
+import { buildPath } from "../services/path.js";
 
 export function SearchView(
     translations,
@@ -65,12 +66,15 @@ export async function performSearch(searchParams, onSearch) {
             createResultsDescription(results.length, searchParams)
         }</h4>`;
 
-        const verses = results.map(verse =>
-            `<a href="/reference?translation=${searchParams.translation}&book=${verse.book}&chapter=${verse.chapter}&verse=${verse.verse}">
+        const verses = results.map(verse => {
+            const path = buildPath(
+                `/reference?translation=${searchParams.translation}&book=${verse.book}&chapter=${verse.chapter}&verse=${verse.verse}`
+            );
+            `<a href="${path}">
                 ${verse.book} ${verse.chapter}:${verse.verse}</a>
             <div>${verse.text}</div>
             `
-        ).join("");
+        }).join("");
 
         document.getElementById("search-results").innerHTML = 
             description + verses
